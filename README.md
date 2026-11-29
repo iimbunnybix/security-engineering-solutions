@@ -96,6 +96,7 @@ Every problem folder has the same structure:
 | 079 | [A support agent with a read-only role deleted a customer's account from the admin console](problems/079-substring-role-check-grants-admin-to-readonly-admin) |
 | 080 | [A seller's payouts went to a stranger's bank account, and the audit log said the seller changed it themselves](problems/080-impersonation-actions-logged-as-the-customer) |
 | 081 | [Customers locked out of their accounts every hour: anyone could trigger the lockout with five wrong passwords](problems/081-failed-login-lockout-lets-attackers-lock-out-any-user) |
+| 082 | [Team lead's account taken over: the directory API's ?filter= let an attacker guess her reset token character by character](problems/082-filter-on-any-field-leaks-reset-tokens-by-prefix-search) |
 <!-- INDEX:END -->
 
 ## Run the tests
