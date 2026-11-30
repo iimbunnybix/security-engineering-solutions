@@ -97,6 +97,7 @@ Every problem folder has the same structure:
 | 080 | [A seller's payouts went to a stranger's bank account, and the audit log said the seller changed it themselves](problems/080-impersonation-actions-logged-as-the-customer) |
 | 081 | [Customers locked out of their accounts every hour: anyone could trigger the lockout with five wrong passwords](problems/081-failed-login-lockout-lets-attackers-lock-out-any-user) |
 | 082 | [Team lead's account taken over: the directory API's ?filter= let an attacker guess her reset token character by character](problems/082-filter-on-any-field-leaks-reset-tokens-by-prefix-search) |
+| 083 | [A 390 KB profile picture took down every image-resizing worker, one after another](problems/083-small-png-with-huge-dimensions-exhausts-image-worker-memory) |
 <!-- INDEX:END -->
 
 ## Run the tests
