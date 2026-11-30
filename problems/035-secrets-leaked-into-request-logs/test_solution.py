@@ -3,7 +3,8 @@ import secrets
 import unittest
 
 from solution import (REDACTED, RedactingFilter, Request, is_sensitive_key, log_request_hotfix,
-                      log_request_naive, log_request_safe, redact_value, safe_request_summary)
+                      log_request_naive, log_request_safe, redact_text, redact_value,
+                      safe_request_summary)
 
 
 class ListHandler(logging.Handler):
@@ -116,6 +117,15 @@ class FixRedactingFilter(LoggingTestCase):
         self.logger.warning(f"retrying login with password={self.fake.password}")
         self.assert_no_secret_logged()
         self.assertIn(f"password={REDACTED}", self.handler.text())
+
+    def test_prefixed_secret_names_in_free_text_are_redacted(self):
+        text = (f"GET /oauth/token?grant_type=x&client_secret={self.fake.api_key}"
+                f"&id_token={self.fake.query_token} retrying with new_password={self.fake.new_password}")
+        cleaned = redact_text(text)
+        for secret in (self.fake.api_key, self.fake.query_token, self.fake.new_password):
+            self.assertNotIn(secret, cleaned)
+        self.assertIn(f"client_secret={REDACTED}", cleaned)
+        self.assertIn("grant_type=x", cleaned)   # non-secret parameter survives
 
     def test_bearer_token_in_message_argument_is_redacted(self):
         self.logger.info("upstream rejected %s", f"Authorization: Bearer {self.fake.bearer}")

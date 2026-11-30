@@ -29,11 +29,11 @@ SENSITIVE_KEY_WORDS = ("password", "passwd", "secret", "token", "authorization",
 
 # Value patterns that are secrets wherever they appear in free text.
 BEARER_PATTERN = re.compile(r"(?i)\b(bearer|basic)\s+[A-Za-z0-9._~+/=-]+")
-# Matches "name=value" both in query strings (?access_token=...) and in
-# hand-written messages ("retrying with password=...").
-SECRET_ASSIGNMENT_PATTERN = re.compile(
-    r"(?i)\b((?:access_token|refresh_token|token|api_key|apikey|password|passwd|secret)=)"
-    r"[^&\s\"',]+")
+# Matches any "name=value" pair, both in query strings (?access_token=...) and
+# in hand-written messages ("retrying with password=..."). Whether the value
+# is a secret is decided by is_sensitive_key(name), so prefixed names such as
+# client_secret, id_token and new_password are caught too.
+NAME_VALUE_PATTERN = re.compile(r"([A-Za-z0-9_\-]+)=([^&\s\"',]+)")
 
 # Fields of a request that are safe to log. Everything else is dropped.
 SAFE_HEADER_NAMES = ("user-agent", "content-type", "x-request-id")
@@ -76,10 +76,18 @@ def is_sensitive_key(key: str) -> bool:
     return False
 
 
+def redact_assignment(match: re.Match[str]) -> str:
+    """Replace the value of one "name=value" pair if the name looks sensitive."""
+    name = match.group(1)
+    if is_sensitive_key(name):
+        return f"{name}={REDACTED}"
+    return match.group(0)
+
+
 def redact_text(text: str) -> str:
     """Remove secrets that can be recognised by their shape in free text."""
     text = BEARER_PATTERN.sub(lambda m: f"{m.group(1)} {REDACTED}", text)
-    return SECRET_ASSIGNMENT_PATTERN.sub(lambda m: f"{m.group(1)}{REDACTED}", text)
+    return NAME_VALUE_PATTERN.sub(redact_assignment, text)
 
 
 def redact_value(value: Any) -> Any:

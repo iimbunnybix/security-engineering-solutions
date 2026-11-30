@@ -46,8 +46,9 @@ Two layers in `solution.py`:
      `apiKey`, `refreshToken` and `new_password` all match), recursively
      through dicts, lists, tuples and dataclasses;
    - secrets recognisable by shape in free text: `Bearer …` / `Basic …`
-     credentials and `password=…`, `token=…`, `access_token=…` style
-     assignments in messages and URLs;
+     credentials, and any `name=value` pair in messages and URLs whose name
+     passes the same key check (`password=…`, `access_token=…`,
+     `client_secret=…`, `id_token=…`, `new_password=…`);
    - exception tracebacks, which often include the failing value: the filter
      formats the traceback itself, redacts it and stores it in `exc_text`,
      which `logging.Formatter` reuses.
