@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import numbers
 import re
 from dataclasses import dataclass, field
 from typing import Any
@@ -95,7 +96,12 @@ def redact_value(value: Any) -> Any:
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         # WHY: turn a dataclass (like Request) into a dict so its fields are
         # redacted by key name instead of being printed whole by repr().
-        return redact_value(dataclasses.asdict(value))
+        # Read fields directly instead of dataclasses.asdict(), which deep-copies
+        # and raises on fields such as threading.Lock.
+        fields_by_name = {}
+        for dataclass_field in dataclasses.fields(value):
+            fields_by_name[dataclass_field.name] = getattr(value, dataclass_field.name)
+        return redact_value(fields_by_name)
     if isinstance(value, dict):
         cleaned = {}
         for key, item in value.items():
@@ -108,7 +114,9 @@ def redact_value(value: Any) -> Any:
         return type(value)(redact_value(item) for item in value)
     if isinstance(value, str):
         return redact_text(value)
-    if isinstance(value, (int, float, bool)) or value is None:
+    # WHY: numbers (int, float, Decimal, Fraction...) carry no secret text and
+    # must stay numbers so "%.2f" or "%d" format strings still work.
+    if isinstance(value, numbers.Number) or value is None:
         return value
     # WHY: other objects end up in the log as their repr(), so redact that text
     # instead of passing the object through to be formatted later.
@@ -148,6 +156,18 @@ def log_request_safe(logger: logging.Logger, request: Request) -> None:
 
 
 # --- fixed version: layer 2, filter on the handler -------------------------
+def safe_redact_argument(value: Any) -> Any:
+    """Redact one log argument; if redaction itself fails, hide the whole value.
+
+    WHY: a logging filter runs inside the caller's logger.info(...) call, so an
+    exception here would crash application code instead of just the log line.
+    """
+    try:
+        return redact_value(value)
+    except Exception:
+        return REDACTED
+
+
 class RedactingFilter(logging.Filter):
     """Scrub secrets from every record before any handler formats it.
 
@@ -162,7 +182,7 @@ class RedactingFilter(logging.Filter):
         if isinstance(record.args, dict):
             record.args = redact_value(record.args)
         elif record.args:
-            record.args = tuple(redact_value(arg) for arg in record.args)
+            record.args = tuple(safe_redact_argument(arg) for arg in record.args)
         if record.exc_info:
             # WHY: exception messages often include the failing value. Format
             # the traceback now and redact it; Formatter reuses exc_text.

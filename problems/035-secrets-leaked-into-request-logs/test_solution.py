@@ -1,6 +1,9 @@
 import logging
 import secrets
+import threading
 import unittest
+from dataclasses import dataclass, field
+from decimal import Decimal
 
 from solution import (REDACTED, RedactingFilter, Request, is_sensitive_key, log_request_hotfix,
                       log_request_naive, log_request_safe, redact_text, redact_value,
@@ -126,6 +129,19 @@ class FixRedactingFilter(LoggingTestCase):
             self.assertNotIn(secret, cleaned)
         self.assertIn(f"client_secret={REDACTED}", cleaned)
         self.assertIn("grant_type=x", cleaned)   # non-secret parameter survives
+
+    def test_decimal_argument_still_formats_as_a_number(self):
+        self.logger.info("charged %.2f", Decimal("12.50"))
+        self.assertIn("charged 12.50", self.handler.text())
+
+    def test_dataclass_with_uncopyable_field_does_not_raise(self):
+        @dataclass
+        class Worker:
+            name: str
+            lock: threading.Lock = field(default_factory=threading.Lock)
+
+        self.logger.info("worker %s", Worker("w1"))   # must not raise
+        self.assertEqual(len(self.handler.lines), 1)
 
     def test_bearer_token_in_message_argument_is_redacted(self):
         self.logger.info("upstream rejected %s", f"Authorization: Bearer {self.fake.bearer}")
