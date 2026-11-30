@@ -98,6 +98,7 @@ Every problem folder has the same structure:
 | 081 | [Customers locked out of their accounts every hour: anyone could trigger the lockout with five wrong passwords](problems/081-failed-login-lockout-lets-attackers-lock-out-any-user) |
 | 082 | [Team lead's account taken over: the directory API's ?filter= let an attacker guess her reset token character by character](problems/082-filter-on-any-field-leaks-reset-tokens-by-prefix-search) |
 | 083 | [A 390 KB profile picture took down every image-resizing worker, one after another](problems/083-small-png-with-huge-dimensions-exhausts-image-worker-memory) |
+| 084 | [Bots moved money through the wallet for free by sending thousands of 0.50 transfers](problems/084-split-micro-transfers-pay-zero-fee-through-rounding) |
 <!-- INDEX:END -->
 
 ## Run the tests
