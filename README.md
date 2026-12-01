@@ -100,6 +100,7 @@ Every problem folder has the same structure:
 | 083 | [A 390 KB profile picture took down every image-resizing worker, one after another](problems/083-small-png-with-huge-dimensions-exhausts-image-worker-memory) |
 | 084 | [Bots moved money through the wallet for free by sending thousands of 0.50 transfers](problems/084-split-micro-transfers-pay-zero-fee-through-rounding) |
 | 085 | [A service token leaked in an incident still worked six months later, after "all tokens had expired"](problems/085-leaked-service-token-without-exp-accepted-for-months) |
+| 086 | [A second "support" account appeared in the user list and its audit-log rows broke onto two lines](problems/086-username-with-trailing-newline-clones-support-account) |
 <!-- INDEX:END -->
 
 ## Run the tests
