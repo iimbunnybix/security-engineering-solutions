@@ -101,6 +101,7 @@ Every problem folder has the same structure:
 | 084 | [Bots moved money through the wallet for free by sending thousands of 0.50 transfers](problems/084-split-micro-transfers-pay-zero-fee-through-rounding) |
 | 085 | [A service token leaked in an incident still worked six months later, after "all tokens had expired"](problems/085-leaked-service-token-without-exp-accepted-for-months) |
 | 086 | [A second "support" account appeared in the user list and its audit-log rows broke onto two lines](problems/086-username-with-trailing-newline-clones-support-account) |
+| 087 | [One $50 gift card paid for $500 of headphones when ten checkout requests hit at once](problems/087-parallel-gift-card-redemptions-spend-balance-many-times) |
 <!-- INDEX:END -->
 
 ## Run the tests
