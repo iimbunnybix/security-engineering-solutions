@@ -91,6 +91,9 @@ def render_template(template: str, customer: Customer, order: Order) -> str:
     Raises ``TemplateError`` for anything else, so a bad template is caught
     when the tenant saves it instead of leaking data when it is sent.
     """
+    # The template arrives in a JSON body, so it may be null, a number or a list.
+    if not isinstance(template, str):
+        raise TemplateError("template must be a string")
     if len(template) > MAX_TEMPLATE_LENGTH:
         raise TemplateError("template is too long")
     context = build_context(customer, order)

@@ -73,6 +73,13 @@ class FixRenderTemplate(unittest.TestCase):
         with self.assertRaises(TemplateError):
             self.render("x" * 2001)
 
+    def test_non_string_template_is_a_template_error(self):
+        # A JSON body can carry null, a number or a list instead of a string.
+        for bad_template in (None, 42, ["{order.id}"], b"{order.id}"):
+            with self.subTest(template=bad_template):
+                with self.assertRaises(TemplateError):
+                    self.render(bad_template)
+
 
 if __name__ == "__main__":
     unittest.main()
