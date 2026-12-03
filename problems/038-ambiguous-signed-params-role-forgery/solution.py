@@ -91,7 +91,10 @@ def accept_invite(key: bytes, params: dict[str, str]) -> tuple[str, str]:
         # Unknown extra params are a sign of tampering; we never ignore them.
         raise InvalidInvite("unexpected or missing parameters")
     expected = _hmac_hex(key, canonical(params))
-    if not hmac.compare_digest(params["sig"], expected):
+    # Compare bytes: compare_digest raises TypeError on non-ASCII str, and
+    # sig comes straight from the attacker-controlled query string.
+    supplied = params["sig"].encode("utf-8")
+    if not hmac.compare_digest(supplied, expected.encode("ascii")):
         raise InvalidInvite("bad signature")
     return params["email"], params["role"]
 

@@ -67,6 +67,13 @@ class FixSignedInvites(unittest.TestCase):
         with self.assertRaises(InvalidInvite):
             accept_invite(make_key(), issued)
 
+    def test_non_ascii_signature_is_rejected_not_crash(self):
+        key = make_key()
+        issued = issue_invite(key, "asha@example.test")
+        issued["sig"] = "\u00e9" * 64
+        with self.assertRaises(InvalidInvite):
+            accept_invite(key, issued)
+
     def test_length_prefixed_encoding_separates_shifted_values(self):
         first = canonical({"email": "ab", "role": "c"})
         second = canonical({"email": "a", "role": "bc"})
