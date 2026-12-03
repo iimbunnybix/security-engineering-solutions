@@ -103,6 +103,7 @@ Every problem folder has the same structure:
 | 086 | [A second "support" account appeared in the user list and its audit-log rows broke onto two lines](problems/086-username-with-trailing-newline-clones-support-account) |
 | 087 | [One $50 gift card paid for $500 of headphones when ten checkout requests hit at once](problems/087-parallel-gift-card-redemptions-spend-balance-many-times) |
 | 088 | [Shared "invoice_exe.pdf" turned out to be a program, and staff who opened it got ransomware](problems/088-right-to-left-override-filename-disguises-exe-as-pdf) |
+| 089 | [A "View invoice" link in a customer message logged support agents' sessions into an attacker's server](problems/089-javascript-url-in-markdown-link-runs-script-in-agent-console) |
 <!-- INDEX:END -->
 
 ## Run the tests
