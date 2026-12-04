@@ -106,6 +106,7 @@ Every problem folder has the same structure:
 | 089 | [A "View invoice" link in a customer message logged support agents' sessions into an attacker's server](problems/089-javascript-url-in-markdown-link-runs-script-in-agent-console) |
 | 090 | [An attachment named with full-width dots and slashes overwrote the server's config file](problems/090-unicode-normalized-after-filename-check-full-width-dots-escape-upload-folder) |
 | 091 | [A profile bio closed the page's inline script tag and loaded the attacker's JavaScript](problems/091-profile-bio-closes-inline-script-tag-runs-attacker-javascript) |
+| 092 | [Our own invite emails told recipients their account would be closed and linked to a fake login page](problems/092-inviter-display-name-turns-invite-emails-into-phishing) |
 <!-- INDEX:END -->
 
 ## Run the tests
