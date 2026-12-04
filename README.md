@@ -105,6 +105,7 @@ Every problem folder has the same structure:
 | 088 | [Shared "invoice_exe.pdf" turned out to be a program, and staff who opened it got ransomware](problems/088-right-to-left-override-filename-disguises-exe-as-pdf) |
 | 089 | [A "View invoice" link in a customer message logged support agents' sessions into an attacker's server](problems/089-javascript-url-in-markdown-link-runs-script-in-agent-console) |
 | 090 | [An attachment named with full-width dots and slashes overwrote the server's config file](problems/090-unicode-normalized-after-filename-check-full-width-dots-escape-upload-folder) |
+| 091 | [A profile bio closed the page's inline script tag and loaded the attacker's JavaScript](problems/091-profile-bio-closes-inline-script-tag-runs-attacker-javascript) |
 <!-- INDEX:END -->
 
 ## Run the tests
