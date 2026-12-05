@@ -108,6 +108,7 @@ Every problem folder has the same structure:
 | 091 | [A profile bio closed the page's inline script tag and loaded the attacker's JavaScript](problems/091-profile-bio-closes-inline-script-tag-runs-attacker-javascript) |
 | 092 | [Our own invite emails told recipients their account would be closed and linked to a fake login page](problems/092-inviter-display-name-turns-invite-emails-into-phishing) |
 | 093 | [The team page's JSON included every teammate's password hash and MFA secret](problems/093-user-profile-api-returns-password-hashes-and-mfa-secrets) |
+| 094 | [A stolen session cookie kept working for weeks because the inbox tab kept polling](problems/094-background-polling-keeps-stolen-sessions-alive-forever) |
 <!-- INDEX:END -->
 
 ## Run the tests
