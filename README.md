@@ -109,6 +109,7 @@ Every problem folder has the same structure:
 | 092 | [Our own invite emails told recipients their account would be closed and linked to a fake login page](problems/092-inviter-display-name-turns-invite-emails-into-phishing) |
 | 093 | [The team page's JSON included every teammate's password hash and MFA secret](problems/093-user-profile-api-returns-password-hashes-and-mfa-secrets) |
 | 094 | [A stolen session cookie kept working for weeks because the inbox tab kept polling](problems/094-background-polling-keeps-stolen-sessions-alive-forever) |
+| 095 | [An attacker forged admin login tokens for the orders API using the public key we publish for everyone](problems/095-jwt-algorithm-confusion-public-key-as-hmac-secret) |
 <!-- INDEX:END -->
 
 ## Run the tests
