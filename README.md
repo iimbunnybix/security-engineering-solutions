@@ -112,6 +112,7 @@ Every problem folder has the same structure:
 | 095 | [An attacker forged admin login tokens for the orders API using the public key we publish for everyone](problems/095-jwt-algorithm-confusion-public-key-as-hmac-secret) |
 | 096 | [A read-only API key used by a reporting dashboard deleted customer projects](problems/096-method-override-header-turns-read-only-get-into-delete) |
 | 097 | [Every visitor's product page started loading app.js from an unknown domain, served from the CDN cache](problems/097-forged-forwarded-host-cached-page-loads-scripts-from-attacker) |
+| 098 | [Employees were logged in to the HR portal by someone whose username was "*"](problems/098-ldap-login-username-star-matches-every-employee) |
 <!-- INDEX:END -->
 
 ## Run the tests
