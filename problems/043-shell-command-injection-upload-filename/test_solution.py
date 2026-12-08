@@ -90,7 +90,16 @@ class FixArgumentListWithoutShell(UploadDirFixture):
 
     def test_argv_passes_the_filename_as_one_argument_after_end_of_options(self):
         filename = f"a b; touch {MARKER}"
-        self.assertEqual(build_line_count_argv(filename), ["wc", "-l", "--", filename])
+        self.assertEqual(build_line_count_argv(filename),
+                         ["wc", "-l", "--", f"./{filename}"])
+
+    def test_file_named_dash_is_counted_not_read_from_stdin(self):
+        # For wc, a bare "-" means standard input even after "--".
+        self.upload("-")
+        self.assertEqual(safe_count_lines(self.upload_dir, "-"), CSV_LINE_COUNT)
+
+    def test_dash_is_passed_as_a_path_that_cannot_mean_stdin(self):
+        self.assertEqual(build_line_count_argv("-")[-1], "./-")
 
     def test_names_that_leave_the_upload_directory_are_refused(self):
         for filename in ["../secrets.csv", "sub/orders.csv", "..\\orders.csv",

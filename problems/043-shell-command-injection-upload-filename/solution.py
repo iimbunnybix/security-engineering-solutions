@@ -21,6 +21,7 @@ LINE_COUNT_FLAG = "-l"
 # "--" tells wc (and almost every Unix tool) that everything after it is a
 # file name, never an option, even if it starts with "-".
 END_OF_OPTIONS = "--"
+CURRENT_DIRECTORY_PREFIX = "./"
 COMMAND_TIMEOUT_SECONDS = 10
 MAX_FILENAME_LENGTH = 255
 FORBIDDEN_FILENAME_CHARACTERS = ("/", "\\", "\0")
@@ -66,7 +67,10 @@ def validate_filename(filename: str) -> None:
 def build_line_count_argv(filename: str) -> list[str]:
     """The exact argument list handed to the operating system, no shell."""
     validate_filename(filename)
-    return [LINE_COUNT_PROGRAM, LINE_COUNT_FLAG, END_OF_OPTIONS, filename]
+    # "./" makes the operand a path: a bare "-" means "read standard input"
+    # to wc even after "--", but "./-" can only be the file named "-".
+    return [LINE_COUNT_PROGRAM, LINE_COUNT_FLAG, END_OF_OPTIONS,
+            CURRENT_DIRECTORY_PREFIX + filename]
 
 
 def parse_line_count(output: str) -> int:
@@ -81,9 +85,14 @@ def safe_count_lines(upload_dir: Path, filename: str) -> int:
     """FIX: run wc with an argument list (shell=False) and return the count."""
     argv = build_line_count_argv(filename)
     # shell=False is the default; it is spelled out because it is the fix.
-    result = subprocess.run(argv, shell=False, cwd=upload_dir,
-                            capture_output=True, text=True,
-                            timeout=COMMAND_TIMEOUT_SECONDS)
+    try:
+        # stdin=DEVNULL: the child must never read the worker's own stdin.
+        result = subprocess.run(argv, shell=False, cwd=upload_dir,
+                                stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True,
+                                timeout=COMMAND_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired as error:
+        raise LineCountError(f"wc timed out after {error.timeout} s") from error
     if result.returncode != 0:
         raise LineCountError(result.stderr.strip())
     return parse_line_count(result.stdout)

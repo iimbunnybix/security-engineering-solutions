@@ -34,7 +34,9 @@ names like `Q3; final.csv`.
    and each argument straight to the operating system, so the filename is
    one argument whatever it contains. Nothing in it is ever parsed.
 2. **`--` before the filename** ends option parsing, so `--version` is read
-   as a file name.
+   as a file name. The name is also passed as `./<name>`, because `wc`
+   treats a bare `-` as "read standard input" even after `--`; `./-` can only
+   mean the file. The child's stdin is `/dev/null` for the same reason.
 3. **Path checks:** names containing `/`, `\` or a NUL byte, `.`, `..`, the
    empty string and names over 255 characters are refused with
    `UnsafeFilenameError`, so the worker only touches files in its upload
@@ -42,12 +44,12 @@ names like `Q3; final.csv`.
    they are harmless.
 4. **Fail loudly:** a non-zero exit or output that is not a number raises
    `LineCountError` instead of showing a made-up count. A timeout bounds the
-   call.
+   call and is also reported as `LineCountError`.
 
 The tests run the real `sh` and `wc` in a temporary directory: each of five
 payloads (`;`, `$( )`, backticks, `|`, `||`) creates a marker file with the
 naive code and nothing with the fix; files really named
-`orders.csv; touch INJECTED`, `Q3 'final' "v2".csv` and `--version` are
+`orders.csv; touch INJECTED`, `Q3 'final' "v2".csv`, `--version` and `-` are
 counted correctly (3 lines).
 
 ## Trade-offs
