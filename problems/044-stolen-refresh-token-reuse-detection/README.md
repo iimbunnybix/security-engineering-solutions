@@ -58,7 +58,10 @@ family refreshed every 20 days is refused at 90 days.
   user out. Clients should serialise refreshes; servers often allow a short
   grace period (for example 10-60 seconds) in which the previous token
   returns the same new pair instead of revoking. That window is also a small
-  window for a thief, so keep it short.
+  window for a thief, so keep it short. Either way, "check unused" and "mark
+  used" must be one atomic step (a lock here; a conditional
+  `UPDATE ... WHERE used = false` in a database). Otherwise two concurrent
+  refreshes can both succeed and fork the family, and reuse is never seen.
 - **Detection needs both parties to refresh.** If the owner stops using the
   app, the thief's chain continues until the 30-day idle or 90-day absolute
   limit. Showing active sessions and a "log out other devices" button, and

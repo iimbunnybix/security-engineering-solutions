@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import secrets
+import threading
 from dataclasses import dataclass
 from typing import Callable
 
@@ -107,6 +108,7 @@ class RotatingRefreshStore:
         self._families: dict[str, Family] = {}
         self._refresh: dict[str, RefreshRecord] = {}    # digest -> record
         self._access: dict[str, AccessRecord] = {}      # digest -> record
+        self._lock = threading.Lock()
 
     def login(self, user: str) -> TokenPair:
         """Start a new family (call after the password/MFA check succeeds)."""
@@ -116,22 +118,38 @@ class RotatingRefreshStore:
 
     def refresh(self, refresh_token: str) -> TokenPair:
         """Swap a refresh token for a new pair; the old token is used up."""
-        record = self._refresh.get(token_digest(refresh_token))
-        if record is None:
-            raise InvalidRefreshToken("unknown refresh token")
-        family = self._families[record.family_id]
-        if family.revoked:
-            raise InvalidRefreshToken("session revoked")
-        if record.used:
-            # Only one party should ever hold an unused copy. A second use
-            # means the token was copied; we cannot tell who is the owner,
-            # so we end the session for both.
-            family.revoked = True
-            raise RefreshTokenReuse("refresh token reused; session revoked")
-        if self._is_expired(record, family):
-            raise InvalidRefreshToken("refresh token expired")
-        record.used = True
-        return self._issue_pair(record.family_id)
+        # Read the clock BEFORE taking the lock so nothing inside the critical
+        # section can yield to another request.
+        now = self._clock()
+        family_id = self._claim_unused_token(refresh_token, now)
+        return self._issue_pair(family_id)
+
+    def _claim_unused_token(self, refresh_token: str, now: float) -> str:
+        """Check the token is unused and mark it used as ONE atomic step.
+
+        If the check and the update were separate, two concurrent requests
+        with the same token could both pass the check, each get a new token,
+        and fork the family so reuse is never seen. A database version must
+        do the same with ``UPDATE ... SET used = true WHERE digest = ? AND
+        used = false`` and check that exactly one row changed.
+        """
+        with self._lock:
+            record = self._refresh.get(token_digest(refresh_token))
+            if record is None:
+                raise InvalidRefreshToken("unknown refresh token")
+            family = self._families[record.family_id]
+            if family.revoked:
+                raise InvalidRefreshToken("session revoked")
+            if record.used:
+                # Only one party should ever hold an unused copy. A second use
+                # means the token was copied; we cannot tell who is the owner,
+                # so we end the session for both.
+                family.revoked = True
+                raise RefreshTokenReuse("refresh token reused; session revoked")
+            if self._is_expired(record, family, now):
+                raise InvalidRefreshToken("refresh token expired")
+            record.used = True
+            return record.family_id
 
     def authenticate(self, access_token: str) -> str | None:
         """Return the user for a live access token, else None."""
@@ -147,9 +165,8 @@ class RotatingRefreshStore:
         """What a database dump would show: digests only."""
         return list(self._refresh) + list(self._access)
 
-    def _is_expired(self, record: RefreshRecord, family: Family) -> bool:
+    def _is_expired(self, record: RefreshRecord, family: Family, now: float) -> bool:
         """Idle expiry of this token, or the family's absolute lifetime."""
-        now = self._clock()
         if now >= record.expires_at:
             return True
         return now >= family.created_at + FAMILY_MAX_LIFETIME_SECONDS

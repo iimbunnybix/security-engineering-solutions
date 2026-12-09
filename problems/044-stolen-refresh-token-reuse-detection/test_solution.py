@@ -31,6 +31,25 @@ class CountingTokens:
         return f"fake-token-{self.count}"
 
 
+class InterleavingClock(FakeClock):
+    """Runs one extra action the first time the clock is read.
+
+    A request reads the clock early in ``refresh``; running a second refresh
+    at that moment simulates another thread handling the same token
+    concurrently, deterministically and without real threads.
+    """
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.on_first_read = None
+
+    def now(self) -> float:
+        action, self.on_first_read = self.on_first_read, None
+        if action is not None:
+            action()
+        return self.current
+
+
 class ReproduceProblem(unittest.TestCase):
     def setUp(self):
         self.clock = FakeClock()
@@ -65,6 +84,19 @@ class FixRotationWithReuseDetection(unittest.TestCase):
         with self.assertRaises(RefreshTokenReuse):
             self.store.refresh(self.first.refresh_token)
         return winner
+
+    def test_concurrent_refresh_with_same_token_does_not_fork_the_family(self):
+        clock = InterleavingClock()
+        store = RotatingRefreshStore(clock.now, CountingTokens())
+        token = store.login("asha").refresh_token
+        concurrent_results = []
+        clock.on_first_read = lambda: concurrent_results.append(store.refresh(token))
+        with self.assertRaises(RefreshTokenReuse):
+            store.refresh(token)
+        # The concurrent request won, but the reuse revoked its chain too.
+        self.assertEqual(len(concurrent_results), 1)
+        with self.assertRaises(InvalidRefreshToken):
+            store.refresh(concurrent_results[0].refresh_token)
 
     def test_refresh_returns_a_new_refresh_token(self):
         second = self.store.refresh(self.first.refresh_token)
