@@ -115,6 +115,7 @@ Every problem folder has the same structure:
 | 098 | [Employees were logged in to the HR portal by someone whose username was "*"](problems/098-ldap-login-username-star-matches-every-employee) |
 | 099 | [One user's leaked note let researchers decrypt every other user's notes without the key](problems/099-fixed-nonce-note-encryption-one-known-note-decrypts-all) |
 | 100 | [Customers opened a shared "invoice.pdf" and it saved and ran as invoice.html](problems/100-quote-in-upload-filename-rewrites-download-headers-pdf-saved-as-html) |
+| 101 | [A customer edited one signed download link and pulled another tenant's payroll file](problems/101-sha256-secret-prefix-download-links-forged-by-length-extension) |
 <!-- INDEX:END -->
 
 ## Run the tests
