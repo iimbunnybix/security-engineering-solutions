@@ -38,6 +38,10 @@ customers.
    later member be written *through* it.
 5. **Cap the member count** (2,000) so one upload cannot create millions of
    files. Size limits for decompression bombs are covered in problem 019.
+6. **Refuse clashing names.** A file named like a directory another member
+   needs (`css` and `css/site.css`), a file member that resolves to the
+   folder itself (`.`), or two names for the same file would otherwise pass
+   the per-name checks and fail half-way through writing.
 
 ## Trade-offs
 - Python's own `ZipFile.extract()` / `extractall()` already strip `..` and

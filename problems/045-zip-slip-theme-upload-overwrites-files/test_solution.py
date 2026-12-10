@@ -110,5 +110,38 @@ class FixSafeExtract(WorkspaceTestCase):
         self.assert_rejected_and_app_untouched(build_archive(files))
 
 
+class FixNameClashes(WorkspaceTestCase):
+    """Members that clash with each other or with the folder itself must be
+    refused during planning, before anything is written."""
+
+    def assert_rejected_and_nothing_written(self, archive: zipfile.ZipFile) -> None:
+        with self.assertRaises(UnsafeArchive):
+            safe_extract(archive, self.theme_folder)
+        self.assertEqual(list(self.theme_folder.iterdir()), [])
+
+    def test_file_with_same_name_as_a_directory_is_rejected(self):
+        self.assert_rejected_and_nothing_written(
+            build_archive({"index.html": b"x", "css": b"x", "css/site.css": b"x"}))
+
+    def test_directory_entry_with_same_name_as_a_file_is_rejected(self):
+        self.assert_rejected_and_nothing_written(
+            build_archive({"index.html": b"x", "css/": b"", "css": b"x"}))
+
+    def test_file_member_that_is_the_target_folder_itself_is_rejected(self):
+        for name in [".", "css/.."]:
+            with self.subTest(name=name):
+                self.assert_rejected_and_nothing_written(
+                    build_archive({"index.html": b"x", name: b"x"}))
+
+    def test_two_names_for_the_same_file_are_rejected(self):
+        self.assert_rejected_and_nothing_written(
+            build_archive({"index.html": b"a", "css/../index.html": b"b"}))
+
+    def test_explicit_directory_entries_are_still_allowed(self):
+        archive = build_archive({"css/": b"", "css/site.css": b"body{}"})
+        safe_extract(archive, self.theme_folder)
+        self.assertTrue((self.theme_folder / "css" / "site.css").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -82,6 +82,28 @@ def safe_destination(target_folder: Path, name: str) -> Path:
     return destination
 
 
+def check_no_clashes(file_destinations: list[Path], directory_destinations: list[Path],
+                     resolved_root: Path) -> None:
+    """Refuse members that would collide with each other or with the folder.
+
+    Without this, an archive with a file "css" and a file "css/site.css"
+    passes the per-name checks and then crashes half-way through writing,
+    leaving a partial theme behind.
+    """
+    # Every parent of a file must become a directory, as must explicit
+    # directory entries and the target folder itself.
+    must_be_directories = {resolved_root, *directory_destinations}
+    for destination in file_destinations:
+        must_be_directories.update(destination.parents)
+    seen_files: set[Path] = set()
+    for destination in file_destinations:
+        if destination in must_be_directories:
+            raise UnsafeArchive(f"file clashes with a directory: {destination.name!r}")
+        if destination in seen_files:
+            raise UnsafeArchive(f"two members write the same file: {destination.name!r}")
+        seen_files.add(destination)
+
+
 def plan_extraction(archive: zipfile.ZipFile, target_folder: Path) -> list[tuple[zipfile.ZipInfo, Path]]:
     """Validate the whole archive and return (member, destination) pairs.
 
@@ -92,12 +114,17 @@ def plan_extraction(archive: zipfile.ZipFile, target_folder: Path) -> list[tuple
     if len(members) > MAX_MEMBERS:
         raise UnsafeArchive(f"too many members: {len(members)}")
     plan = []
+    directory_destinations = []
     for member in members:
         if is_symlink_member(member):
             raise UnsafeArchive(f"symlink member: {member.filename!r}")
         destination = safe_destination(target_folder, member.filename)
-        if not member.is_dir():
+        if member.is_dir():
+            directory_destinations.append(destination)
+        else:
             plan.append((member, destination))
+    file_destinations = [destination for _, destination in plan]
+    check_no_clashes(file_destinations, directory_destinations, target_folder.resolve())
     return plan
 
 
