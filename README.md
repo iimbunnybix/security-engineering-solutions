@@ -118,6 +118,7 @@ Every problem folder has the same structure:
 | 101 | [A customer edited one signed download link and pulled another tenant's payroll file](problems/101-sha256-secret-prefix-download-links-forged-by-length-extension) |
 | 102 | [A merchant shipped orders that were never paid after "order.paid" webhooks forged by another merchant](problems/102-shared-webhook-secret-lets-one-merchant-forge-paid-orders-for-another) |
 | 103 | [A company name saved safely at signup later dumped every customer's users and API keys](problems/103-company-name-saved-safely-at-signup-later-dumped-every-customers-users-and-api-keys) |
+| 104 | [The proxy blocked every /admin URL, but a smuggled request deleted customer accounts anyway](problems/104-proxy-blocked-admin-urls-but-a-smuggled-request-deleted-accounts-anyway) |
 <!-- INDEX:END -->
 
 ## Run the tests
