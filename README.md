@@ -117,6 +117,7 @@ Every problem folder has the same structure:
 | 100 | [Customers opened a shared "invoice.pdf" and it saved and ran as invoice.html](problems/100-quote-in-upload-filename-rewrites-download-headers-pdf-saved-as-html) |
 | 101 | [A customer edited one signed download link and pulled another tenant's payroll file](problems/101-sha256-secret-prefix-download-links-forged-by-length-extension) |
 | 102 | [A merchant shipped orders that were never paid after "order.paid" webhooks forged by another merchant](problems/102-shared-webhook-secret-lets-one-merchant-forge-paid-orders-for-another) |
+| 103 | [A company name saved safely at signup later dumped every customer's users and API keys](problems/103-company-name-saved-safely-at-signup-later-dumped-every-customers-users-and-api-keys) |
 <!-- INDEX:END -->
 
 ## Run the tests
