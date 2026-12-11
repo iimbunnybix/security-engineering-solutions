@@ -120,6 +120,7 @@ Every problem folder has the same structure:
 | 103 | [A company name saved safely at signup later dumped every customer's users and API keys](problems/103-company-name-saved-safely-at-signup-later-dumped-every-customers-users-and-api-keys) |
 | 104 | [The proxy blocked every /admin URL, but a smuggled request deleted customer accounts anyway](problems/104-proxy-blocked-admin-urls-but-a-smuggled-request-deleted-accounts-anyway) |
 | 105 | [Login limit of 5 tries let an attacker make thousands of guesses by changing letter case](problems/105-login-limit-of-5-tries-let-an-attacker-make-thousands-of-guesses-by-changing-letter-case) |
+| 106 | [Review filter removed script tags, but nested tags rebuilt them and stole sessions](problems/106-review-filter-removed-script-tags-but-nested-tags-rebuilt-them-and-stole-sessions) |
 <!-- INDEX:END -->
 
 ## Run the tests
