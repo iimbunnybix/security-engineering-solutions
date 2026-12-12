@@ -122,6 +122,7 @@ Every problem folder has the same structure:
 | 105 | [Login limit of 5 tries let an attacker make thousands of guesses by changing letter case](problems/105-login-limit-of-5-tries-let-an-attacker-make-thousands-of-guesses-by-changing-letter-case) |
 | 106 | [Review filter removed script tags, but nested tags rebuilt them and stole sessions](problems/106-review-filter-removed-script-tags-but-nested-tags-rebuilt-them-and-stole-sessions) |
 | 107 | [Marketing subdomain served a phishing page because its DNS still pointed at a deleted storage bucket](problems/107-marketing-subdomain-served-a-phishing-page-because-its-dns-still-pointed-at-a-deleted-storage-bucket) |
+| 108 | [Login response time revealed which emails had accounts: unknown users were rejected instantly](problems/108-login-response-time-revealed-which-emails-had-accounts-unknown-users-were-rejected-instantly) |
 <!-- INDEX:END -->
 
 ## Run the tests
