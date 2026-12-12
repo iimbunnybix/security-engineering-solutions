@@ -11,6 +11,7 @@ dual-stack socket reports IPv4 clients) back into plain IPv4 first.
 from __future__ import annotations
 
 import ipaddress
+import threading
 from collections import deque
 from dataclasses import dataclass, field
 from typing import Callable
@@ -62,6 +63,9 @@ class LoginThrottle:
     clock: FakeClock
     key_function: Callable[[str], str] = client_key
     failures: dict[str, deque] = field(default_factory=dict)
+    # One lock for check-and-count, so parallel requests cannot all pass the
+    # check before any of them is counted.
+    lock: threading.Lock = field(default_factory=threading.Lock)
 
     def _recent_failures(self, key: str) -> deque:
         """Failure times for this key, with ones older than the window dropped."""
@@ -79,7 +83,31 @@ class LoginThrottle:
     def record_failure(self, client_ip: str) -> None:
         """Count one wrong password against this client's key."""
         key = self.key_function(client_ip)
-        self._recent_failures(key).append(self.clock.time())
+        with self.lock:
+            self._recent_failures(key).append(self.clock.time())
+
+    def try_acquire(self, client_ip: str) -> bool:
+        """Atomically check the limit and count this attempt; False if over it.
+
+        The attempt is counted BEFORE the slow password check runs, so many
+        concurrent requests from one subscriber cannot all slip past the limit.
+        Call forgive_attempt() if the password turns out to be correct.
+        """
+        key = self.key_function(client_ip)
+        with self.lock:
+            times = self._recent_failures(key)
+            if len(times) >= MAX_FAILURES_PER_WINDOW:
+                return False
+            times.append(self.clock.time())
+            return True
+
+    def forgive_attempt(self, client_ip: str) -> None:
+        """Undo one counted attempt after a successful login."""
+        key = self.key_function(client_ip)
+        with self.lock:
+            times = self._recent_failures(key)
+            if times:
+                times.pop()
 
 
 def naive_throttle(clock: FakeClock) -> LoginThrottle:
@@ -108,8 +136,7 @@ def count_guesses_allowed(throttle: LoginThrottle, client_ips: list[str],
     """Simulate one wrong guess per address; return how many got past the throttle."""
     allowed = 0
     for client_ip in client_ips:
-        if throttle.is_allowed(client_ip):
+        if throttle.try_acquire(client_ip):
             allowed += 1
-            throttle.record_failure(client_ip)
         clock.advance(seconds_between_guesses)
     return allowed

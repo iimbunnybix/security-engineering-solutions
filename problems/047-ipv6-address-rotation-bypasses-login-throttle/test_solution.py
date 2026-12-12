@@ -1,3 +1,4 @@
+import threading
 import unittest
 
 from solution import (MAX_FAILURES_PER_WINDOW, WINDOW_SECONDS, FakeClock, client_key,
@@ -60,6 +61,34 @@ class FixKeyBySubscriberNetwork(unittest.TestCase):
 
     def test_different_spellings_of_one_address_share_a_key(self):
         self.assertEqual(client_key("2001:db8::1"), client_key("2001:DB8:0:0::1"))
+
+
+class FixConcurrentGuesses(unittest.TestCase):
+    def test_parallel_guesses_from_one_network_stay_within_the_limit(self):
+        clock = FakeClock()
+        throttle = fixed_throttle(clock)
+        start_together = threading.Barrier(200)
+        admitted = []
+
+        def guess(client_ip: str) -> None:
+            start_together.wait()
+            if throttle.try_acquire(client_ip):
+                admitted.append(client_ip)
+
+        threads = [threading.Thread(target=guess, args=(ip,))
+                   for ip in rotating_ipv6_addresses(ATTACKER_PREFIX, 200)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(len(admitted), MAX_FAILURES_PER_WINDOW)
+
+    def test_successful_login_gives_the_attempt_back(self):
+        clock = FakeClock()
+        throttle = fixed_throttle(clock)
+        exhaust(throttle, "203.0.113.5")
+        throttle.forgive_attempt("203.0.113.5")
+        self.assertTrue(throttle.try_acquire("203.0.113.5"))
 
 
 class FixIpv4Handling(unittest.TestCase):

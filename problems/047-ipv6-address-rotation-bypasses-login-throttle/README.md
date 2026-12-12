@@ -36,7 +36,11 @@ original throttle lets **all 1,000** through; the fixed one lets **10** through.
 4. IPv4 stays keyed by the full address.
 
 `LoginThrottle` itself is unchanged in spirit: a sliding 15-minute window of
-failure times per key, at most 10 failures.
+failure times per key, at most 10 failures. Handlers call `try_acquire`,
+which checks the limit and counts the attempt in one locked step *before* the
+slow password hash runs; checking and recording separately would let many
+parallel requests all pass the check before the first failure was counted.
+After a correct password, `forgive_attempt` gives the attempt back.
 
 ## Trade-offs
 - Many ISPs and cloud providers give a customer a `/56` or `/48` (256 or 65,536
