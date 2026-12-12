@@ -41,6 +41,9 @@ which checks the limit and counts the attempt in one locked step *before* the
 slow password hash runs; checking and recording separately would let many
 parallel requests all pass the check before the first failure was counted.
 After a correct password, `forgive_attempt` gives the attempt back.
+Checking a client never creates a bucket, and a bucket is deleted once all its
+failures have expired, so requests from many different `/64`s cannot grow
+memory without limit.
 
 ## Trade-offs
 - Many ISPs and cloud providers give a customer a `/56` or `/48` (256 or 65,536

@@ -75,10 +75,25 @@ class LoginThrottle:
             times.popleft()
         return times
 
+    def _recent_failure_count(self, key: str) -> int:
+        """How many failures this key has in the window, without creating a bucket.
+
+        A read must not insert anything: otherwise every login request from a
+        new /64 would leave a permanent empty entry and memory would grow
+        without limit. Buckets whose failures have all expired are deleted.
+        """
+        if key not in self.failures:
+            return 0
+        times = self._recent_failures(key)
+        if not times:
+            del self.failures[key]
+        return len(times)
+
     def is_allowed(self, client_ip: str) -> bool:
         """True if this client may try another password right now."""
         key = self.key_function(client_ip)
-        return len(self._recent_failures(key)) < MAX_FAILURES_PER_WINDOW
+        with self.lock:
+            return self._recent_failure_count(key) < MAX_FAILURES_PER_WINDOW
 
     def record_failure(self, client_ip: str) -> None:
         """Count one wrong password against this client's key."""
@@ -105,9 +120,10 @@ class LoginThrottle:
         """Undo one counted attempt after a successful login."""
         key = self.key_function(client_ip)
         with self.lock:
-            times = self._recent_failures(key)
-            if times:
-                times.pop()
+            if self._recent_failure_count(key) > 0:
+                self.failures[key].pop()
+                # Drop the bucket if that was its last entry.
+                self._recent_failure_count(key)
 
 
 def naive_throttle(clock: FakeClock) -> LoginThrottle:

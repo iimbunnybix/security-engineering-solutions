@@ -91,6 +91,30 @@ class FixConcurrentGuesses(unittest.TestCase):
         self.assertTrue(throttle.try_acquire("203.0.113.5"))
 
 
+class FixMemoryGrowth(unittest.TestCase):
+    def test_checking_a_new_client_does_not_store_anything(self):
+        clock = FakeClock()
+        throttle = fixed_throttle(clock)
+        for client_ip in rotating_ipv6_addresses("2001:db8:aa::/48", 500):
+            throttle.is_allowed(client_ip)
+        self.assertEqual(throttle.failures, {})
+
+    def test_bucket_is_deleted_once_its_failures_expire(self):
+        clock = FakeClock()
+        throttle = fixed_throttle(clock)
+        exhaust(throttle, "203.0.113.5")
+        clock.advance(WINDOW_SECONDS)
+        self.assertTrue(throttle.is_allowed("203.0.113.5"))
+        self.assertEqual(throttle.failures, {})
+
+    def test_forgiving_the_only_attempt_removes_the_bucket(self):
+        clock = FakeClock()
+        throttle = fixed_throttle(clock)
+        throttle.try_acquire("203.0.113.5")
+        throttle.forgive_attempt("203.0.113.5")
+        self.assertEqual(throttle.failures, {})
+
+
 class FixIpv4Handling(unittest.TestCase):
     def test_ipv4_is_keyed_by_full_address(self):
         self.assertEqual(client_key("203.0.113.5"), "203.0.113.5")
