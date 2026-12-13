@@ -124,6 +124,7 @@ Every problem folder has the same structure:
 | 107 | [Marketing subdomain served a phishing page because its DNS still pointed at a deleted storage bucket](problems/107-marketing-subdomain-served-a-phishing-page-because-its-dns-still-pointed-at-a-deleted-storage-bucket) |
 | 108 | [Login response time revealed which emails had accounts: unknown users were rejected instantly](problems/108-login-response-time-revealed-which-emails-had-accounts-unknown-users-were-rejected-instantly) |
 | 109 | [Contractor removed from a confidential project kept receiving its live updates over an open WebSocket](problems/109-contractor-removed-from-a-confidential-project-kept-receiving-its-live-updates-over-an-open-websocket) |
+| 110 | [Attackers with stolen passwords skipped MFA by opening the account page directly after the password step](problems/110-attackers-with-stolen-passwords-skipped-mfa-by-opening-the-account-page-directly-after-the-password-step) |
 <!-- INDEX:END -->
 
 ## Run the tests
