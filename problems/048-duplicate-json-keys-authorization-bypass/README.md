@@ -14,7 +14,7 @@ A bug-bounty report showed that this body:
 
 passed the gateway and created an **admin** account, with access to every
 customer's data in the tenant. The same trick worked with the second key
-written as `"role"`, which also bypassed a regex-based WAF rule looking
+written as `"\u0072ole"` (an escaped `r`), which also bypassed a regex-based WAF rule looking
 for the text `"role": "admin"`.
 
 ## Root cause
@@ -39,7 +39,7 @@ for the text `"role": "admin"`.
    the backend cannot see a value the gateway did not check.
 
 The tests show the original gateway creating an admin from both the plain and
-the `role` duplicate, and the fixed gateway rejecting both while normal
+the `\u0072ole` duplicate, and the fixed gateway rejecting both while normal
 signups still work.
 
 ## Trade-offs
