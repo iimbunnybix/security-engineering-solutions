@@ -72,6 +72,22 @@ class FixNormalBehaviour(unittest.TestCase):
         status, _ = gateway_signup('["role", "admin"]', AccountService())
         self.assertEqual(status, HTTP_FORBIDDEN)
 
+    def test_deeply_nested_body_is_a_bad_request_not_a_crash(self):
+        depth = 100_000
+        body = '{"email": "a@b.c", "role": "user", "x": ' + "[" * depth + "]" * depth + "}"
+        status, _ = gateway_signup(body, AccountService())
+        self.assertEqual(status, HTTP_BAD_REQUEST)
+
+    def test_escaped_quote_does_not_end_a_string_early(self):
+        body = '{"email": "a@b.c", "role": "user", "note": "say \\"' + "[" * 1000 + '"}'
+        status, _ = gateway_signup(body, AccountService())
+        self.assertEqual(status, HTTP_CREATED)
+
+    def test_brackets_inside_strings_do_not_count_as_nesting(self):
+        body = '{"email": "a@b.c", "role": "user", "note": "' + "[" * 1000 + '"}'
+        status, _ = gateway_signup(body, AccountService())
+        self.assertEqual(status, HTTP_CREATED)
+
 
 if __name__ == "__main__":
     unittest.main()

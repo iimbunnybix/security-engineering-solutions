@@ -16,6 +16,8 @@ SELF_SERVICE_ROLE = "user"
 HTTP_CREATED = 201
 HTTP_BAD_REQUEST = 400
 HTTP_FORBIDDEN = 403
+# A signup body is a flat object; anything deeper than this is an attack.
+MAX_NESTING_DEPTH = 32
 
 
 class DuplicateKeyError(ValueError):
@@ -48,6 +50,35 @@ def reject_duplicate_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
 def strict_loads(body: str) -> Any:
     """Parse JSON that must not contain repeated keys anywhere."""
     return json.loads(body, object_pairs_hook=reject_duplicate_keys)
+
+
+def nesting_depth(body: str) -> int:
+    """Deepest level of [ and { in the raw text, ignoring brackets inside strings.
+
+    Measured before parsing because json.loads recurses once per level and
+    raises RecursionError (a 500) on a body nested a few thousand levels deep.
+    """
+    depth = 0
+    deepest = 0
+    in_string = False
+    escaped = False
+    for character in body:
+        if in_string:
+            # Track escapes so \" does not end the string early.
+            if escaped:
+                escaped = False
+            elif character == "\\":
+                escaped = True
+            elif character == '"':
+                in_string = False
+        elif character == '"':
+            in_string = True
+        elif character in "[{":
+            depth += 1
+            deepest = max(deepest, depth)
+        elif character in "]}":
+            depth -= 1
+    return deepest
 
 
 class AccountService:
@@ -86,11 +117,14 @@ def naive_gateway_signup(body: str, backend: AccountService) -> tuple[int, dict]
 
 def gateway_signup(body: str, backend: AccountService) -> tuple[int, dict]:
     """Fixed gateway: strict parse, validate, forward what was validated."""
+    if nesting_depth(body) > MAX_NESTING_DEPTH:
+        return HTTP_BAD_REQUEST, {"error": "body is nested too deeply"}
     try:
         data = strict_loads(body)
     except DuplicateKeyError as error:
         return HTTP_BAD_REQUEST, {"error": str(error)}
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
+        # RecursionError is a backstop in case the depth scan is ever bypassed.
         return HTTP_BAD_REQUEST, {"error": "body is not valid JSON"}
     error = validate_signup(data)
     if error:

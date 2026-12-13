@@ -29,13 +29,17 @@ for the text `"role": "admin"`.
 ## Solution
 `gateway_signup` in `solution.py`:
 
-1. **Parse strictly.** `strict_loads` passes `object_pairs_hook` to
+1. **Refuse absurd nesting first.** `nesting_depth` scans the raw text
+   (ignoring brackets inside strings) and anything deeper than 32 levels gets
+   a 400; otherwise `json.loads` would recurse until `RecursionError` and the
+   gateway would answer 500.
+2. **Parse strictly.** `strict_loads` passes `object_pairs_hook` to
    `json.loads`. The hook receives every object's key/value pairs, nested
    objects and objects inside lists included, *after* escape sequences are
    decoded, and raises `DuplicateKeyError` on any repeated key. The request is
    answered with 400 and never reaches the backend.
-2. **Validate the parsed object** (role must be `user`, email present).
-3. **Forward exactly what was validated**, re-serialised with `json.dumps`, so
+3. **Validate the parsed object** (role must be `user`, email present).
+4. **Forward exactly what was validated**, re-serialised with `json.dumps`, so
    the backend cannot see a value the gateway did not check.
 
 The tests show the original gateway creating an admin from both the plain and
