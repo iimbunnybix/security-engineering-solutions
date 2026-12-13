@@ -123,6 +123,7 @@ Every problem folder has the same structure:
 | 106 | [Review filter removed script tags, but nested tags rebuilt them and stole sessions](problems/106-review-filter-removed-script-tags-but-nested-tags-rebuilt-them-and-stole-sessions) |
 | 107 | [Marketing subdomain served a phishing page because its DNS still pointed at a deleted storage bucket](problems/107-marketing-subdomain-served-a-phishing-page-because-its-dns-still-pointed-at-a-deleted-storage-bucket) |
 | 108 | [Login response time revealed which emails had accounts: unknown users were rejected instantly](problems/108-login-response-time-revealed-which-emails-had-accounts-unknown-users-were-rejected-instantly) |
+| 109 | [Contractor removed from a confidential project kept receiving its live updates over an open WebSocket](problems/109-contractor-removed-from-a-confidential-project-kept-receiving-its-live-updates-over-an-open-websocket) |
 <!-- INDEX:END -->
 
 ## Run the tests
