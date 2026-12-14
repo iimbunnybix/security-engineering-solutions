@@ -130,7 +130,8 @@ def login(account: Account, password: str, pepper: bytes) -> bool:
 
     A legacy hash whose prefix left fewer than MIN_LEGACY_PASSWORD_BYTES_COUNTED
     bytes for the password proves almost nothing, so it is never accepted:
-    the account is flagged for a password reset instead.
+    the account is flagged for a password reset instead. A legacy login is
+    only upgraded when the whole password fitted inside the 72-byte window.
     """
     scheme, _, _ = decode_hash(account.password_hash)
     if scheme == CURRENT_SCHEME:
@@ -141,6 +142,12 @@ def login(account: Account, password: str, pepper: bytes) -> bool:
     if not naive_verify_password(account.tenant_id, account.email, password,
                                  account.password_hash):
         return False
-    # We now hold the plaintext, so re-hash it with the safe scheme.
+    # Bytes past the legacy window were never checked, so they may be a typo
+    # or an attacker's guess. Saving them would replace the real password:
+    # keep the legacy hash and ask the user to choose a new password instead.
+    if len(password.encode()) > legacy_password_bytes_counted(account):
+        account.reset_required = True
+        return True
+    # The whole password was verified, so re-hash it with the safe scheme.
     account.password_hash = hash_password(password, pepper)
     return True

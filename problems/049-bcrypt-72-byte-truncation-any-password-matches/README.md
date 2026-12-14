@@ -57,6 +57,10 @@ itself with cost 12 or more.
    inside the 72-byte window proves almost nothing, so it is **never
    accepted**: the account is flagged `reset_required` and must reset by
    email. With a 36-character UUID that means every email of 23+ characters.
+   A password longer than the bytes the window held is accepted but **not**
+   re-hashed: its tail was never checked, so saving it could turn a typo (or
+   an attacker who knows only the start) into the new password. The account
+   keeps its legacy hash and is flagged `reset_required` instead.
 
 ## Trade-offs
 - **Losing the pepper locks out every user**, and rotating it means storing a

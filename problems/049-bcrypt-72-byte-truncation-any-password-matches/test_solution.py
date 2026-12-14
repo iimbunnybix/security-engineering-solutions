@@ -10,6 +10,7 @@ TENANT_ID = "0f6b2c1e-8a4d-4c7b-9e2f-3d5a6b7c8d9e"
 LONG_EMAIL = "procurement.notifications@globex-industries.example"
 SHORT_EMAIL = "ana@acme.example"
 REAL_PASSWORD = "correct horse battery staple"
+SHORT_PASSWORD = "plum-tiger-42"  # fits inside SHORT_EMAIL's 18-byte legacy window
 SHARED_PASSPHRASE_START = "my favourite line from the poem is: " * 2  # 72 ASCII bytes
 FIXED_SALT = bytes(16)
 NUL_SEARCH_LIMIT = 5000
@@ -107,16 +108,16 @@ class FixPrehashWithHmac(unittest.TestCase):
 
 class FixMigrateLegacyHashes(unittest.TestCase):
     def test_legacy_account_is_upgraded_on_correct_login(self):
-        account = legacy_account(SHORT_EMAIL, REAL_PASSWORD)
-        self.assertTrue(login(account, REAL_PASSWORD, fake_pepper()))
+        account = legacy_account(SHORT_EMAIL, SHORT_PASSWORD)
+        self.assertTrue(login(account, SHORT_PASSWORD, fake_pepper()))
         scheme, _, _ = decode_hash(account.password_hash)
         self.assertEqual(scheme, CURRENT_SCHEME)
 
     def test_upgraded_account_rejects_a_wrong_password(self):
-        account = legacy_account(SHORT_EMAIL, REAL_PASSWORD)
-        login(account, REAL_PASSWORD, fake_pepper())
+        account = legacy_account(SHORT_EMAIL, SHORT_PASSWORD)
+        login(account, SHORT_PASSWORD, fake_pepper())
         self.assertFalse(login(account, "wrong", fake_pepper()))
-        self.assertTrue(login(account, REAL_PASSWORD, fake_pepper()))
+        self.assertTrue(login(account, SHORT_PASSWORD, fake_pepper()))
 
     def test_wrong_password_on_legacy_account_does_not_upgrade(self):
         account = legacy_account(SHORT_EMAIL, REAL_PASSWORD)
@@ -133,6 +134,30 @@ class FixMigrateLegacyHashes(unittest.TestCase):
         account = legacy_account(LONG_EMAIL, REAL_PASSWORD)
         login(account, "x", fake_pepper())
         self.assertTrue(account.reset_required)
+
+    def test_typo_after_the_legacy_window_is_not_saved_as_the_new_password(self):
+        # SHORT_EMAIL leaves room for 18 password bytes; this differs only after them.
+        account = legacy_account(SHORT_EMAIL, REAL_PASSWORD)
+        typo_after_window = REAL_PASSWORD[:18] + "X" * 10
+        login(account, typo_after_window, fake_pepper())
+        self.assertTrue(login(account, REAL_PASSWORD, fake_pepper()))
+        self.assertFalse(verify_password(typo_after_window, account.password_hash,
+                                         fake_pepper()))
+
+    def test_password_longer_than_the_legacy_window_keeps_the_legacy_hash(self):
+        account = legacy_account(SHORT_EMAIL, REAL_PASSWORD)
+        original_hash = account.password_hash
+        self.assertTrue(login(account, REAL_PASSWORD, fake_pepper()))
+        self.assertEqual(account.password_hash, original_hash)
+        self.assertTrue(account.reset_required)
+
+    def test_password_that_fits_the_legacy_window_exactly_is_upgraded(self):
+        exact_fit = "a" * 18  # SHORT_EMAIL's prefix leaves exactly 18 bytes
+        account = legacy_account(SHORT_EMAIL, exact_fit)
+        self.assertTrue(login(account, exact_fit, fake_pepper()))
+        scheme, _, _ = decode_hash(account.password_hash)
+        self.assertEqual(scheme, CURRENT_SCHEME)
+        self.assertFalse(account.reset_required)
 
 
 if __name__ == "__main__":
