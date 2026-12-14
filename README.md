@@ -125,6 +125,7 @@ Every problem folder has the same structure:
 | 108 | [Login response time revealed which emails had accounts: unknown users were rejected instantly](problems/108-login-response-time-revealed-which-emails-had-accounts-unknown-users-were-rejected-instantly) |
 | 109 | [Contractor removed from a confidential project kept receiving its live updates over an open WebSocket](problems/109-contractor-removed-from-a-confidential-project-kept-receiving-its-live-updates-over-an-open-websocket) |
 | 110 | [Attackers with stolen passwords skipped MFA by opening the account page directly after the password step](problems/110-attackers-with-stolen-passwords-skipped-mfa-by-opening-the-account-page-directly-after-the-password-step) |
+| 111 | [Read-only API key deleted customer records by wrapping the call in the batch endpoint](problems/111-read-only-api-key-deleted-customer-records-by-wrapping-the-call-in-the-batch-endpoint) |
 <!-- INDEX:END -->
 
 ## Run the tests
