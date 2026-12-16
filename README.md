@@ -129,6 +129,7 @@ Every problem folder has the same structure:
 | 112 | [New hire given a former employee's email address logged in with her payroll admin access](problems/112-new-hire-given-a-former-employees-email-address-logged-in-with-her-payroll-admin-access) |
 | 113 | [Sellers' home addresses leaked through GPS coordinates hidden in their listing photos](problems/113-sellers-home-addresses-leaked-through-gps-coordinates-hidden-in-their-listing-photos) |
 | 114 | [CDN served customers' private account pages to strangers because the link ended in .css](problems/114-cdn-served-customers-private-account-pages-to-strangers-because-the-link-ended-in-css) |
+| 115 | [Customers turned a ₹50 voucher into ₹550 by moving one digit in the link, and the signature was still valid](problems/115-signed-voucher-fields-joined-without-separator-turn-50-into-550) |
 <!-- INDEX:END -->
 
 ## Run the tests
