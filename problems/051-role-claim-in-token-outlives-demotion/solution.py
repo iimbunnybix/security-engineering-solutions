@@ -74,6 +74,10 @@ def issue_token(secret: bytes, store: UserStore, user_id: str, now: float) -> st
 
 def verify_token(secret: bytes, token: str, now: float) -> dict:
     """Check signature and expiry; return the claims. Does NOT check the role is still current."""
+    # Our tokens are pure ASCII. Anything else is forged, and would make the
+    # encoding and compare_digest calls below crash instead of denying access.
+    if not token.isascii():
+        raise AccessDenied("bad signature")
     payload, _, signature = token.partition(".")
     expected = _encode(hmac.new(secret, payload.encode("ascii"), hashlib.sha256).digest())
     if not hmac.compare_digest(signature, expected):

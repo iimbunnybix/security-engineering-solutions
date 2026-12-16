@@ -86,6 +86,14 @@ class FixPermissionVersion(unittest.TestCase):
         with self.assertRaisesRegex(AccessDenied, "signature"):
             authorize(make_secret(), store, token, "read", LOGIN_TIME + 1)
 
+    def test_token_with_non_ascii_payload_is_denied_not_a_crash(self):
+        with self.assertRaisesRegex(AccessDenied, "signature"):
+            authorize(make_secret(), store_with_admin(), "é.abc", "read", LOGIN_TIME)
+
+    def test_token_with_non_ascii_signature_is_denied_not_a_crash(self):
+        with self.assertRaisesRegex(AccessDenied, "signature"):
+            authorize(make_secret(), store_with_admin(), "abc.é", "read", LOGIN_TIME)
+
     def test_deleted_user_is_rejected(self):
         secret, store = make_secret(), store_with_admin()
         token = issue_token(secret, store, "contractor-7", LOGIN_TIME)
