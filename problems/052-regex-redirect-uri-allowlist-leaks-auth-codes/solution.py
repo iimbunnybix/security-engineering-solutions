@@ -16,6 +16,9 @@ from urllib.parse import urlsplit
 
 DEFAULT_PORTS = {"https": 443}
 ALLOWED_SCHEMES = ("https",)
+# Every character allowed in a URI lies in this range; space is just below it.
+FIRST_PRINTABLE_ASCII = "!"
+LAST_PRINTABLE_ASCII = "~"
 
 
 def naive_is_allowed(redirect_uri: str, registered_patterns: list[str]) -> bool:
@@ -36,6 +39,19 @@ class RedirectTarget:
     query: str
 
 
+def has_illegal_uri_character(uri: str) -> bool:
+    """True if the text contains a space, control or non-ASCII character.
+
+    None of these may appear in a URI (RFC 3986). urlsplit silently drops
+    tabs, line breaks and leading spaces, so without this check we would
+    approve a cleaned copy while the server redirects to the original text.
+    """
+    for character in uri:
+        if not FIRST_PRINTABLE_ASCII <= character <= LAST_PRINTABLE_ASCII:
+            return True
+    return False
+
+
 def parse_redirect_uri(uri: str) -> RedirectTarget | None:
     """Parse a URI into a comparable form, or None if it must never be accepted.
 
@@ -43,6 +59,8 @@ def parse_redirect_uri(uri: str) -> RedirectTarget | None:
     classic way to make a URL look like it points somewhere else, and RFC 6749
     forbids fragments in redirect URIs.
     """
+    if has_illegal_uri_character(uri):
+        return None
     try:
         parts = urlsplit(uri)
         port = parts.port

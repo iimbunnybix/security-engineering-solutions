@@ -64,6 +64,18 @@ class FixExactMatch(unittest.TestCase):
         self.assertIsNone(parse_redirect_uri("https://app.example.com:99999/oauth/callback"))
         self.assertFalse(is_allowed("https://app.example.com:abc/oauth/callback", REGISTERED_URIS))
 
+    def test_line_break_inside_uri_is_rejected(self):
+        self.assertFalse(is_allowed("https://app.example.com/oauth/\r\ncallback", REGISTERED_URIS))
+
+    def test_tab_inside_host_is_rejected(self):
+        self.assertFalse(is_allowed("https://app.exam\tple.com/oauth/callback", REGISTERED_URIS))
+
+    def test_leading_space_is_rejected(self):
+        self.assertFalse(is_allowed(" " + GOOD_URI, REGISTERED_URIS))
+
+    def test_non_ascii_character_is_rejected(self):
+        self.assertFalse(is_allowed("https://app.example.com/oauth/c\u00e4llback", REGISTERED_URIS))
+
 
 if __name__ == "__main__":
     unittest.main()

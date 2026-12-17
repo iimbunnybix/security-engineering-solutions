@@ -35,6 +35,9 @@ redirect URI must **exactly match** a registered URI.
 - Only `https` is accepted. URIs with userinfo
   (`https://app.example.com@attacker.test/...`) or a fragment are rejected
   outright, and malformed ports return "not allowed" instead of crashing.
+- URIs containing spaces, control characters (tab, CR, LF) or non-ASCII text
+  are rejected before parsing, because `urlsplit` silently removes some of
+  them and the check would approve a different string than the one used.
 - Partners register each environment's callback separately.
 
 ## Trade-offs
