@@ -132,6 +132,7 @@ Every problem folder has the same structure:
 | 115 | [Customers turned a ₹50 voucher into ₹550 by moving one digit in the link, and the signature was still valid](problems/115-signed-voucher-fields-joined-without-separator-turn-50-into-550) |
 | 116 | [A web developer's account had a copy of every salary, although the payroll file was set to owner-only](problems/116-payroll-export-readable-by-every-user-on-the-server) |
 | 117 | [An approved supplier payment went to an employee's private bank account](problems/117-bank-account-changed-after-the-payment-was-approved) |
+| 118 | [Attackers took over accounts with a password reset code from their own mailbox](problems/118-reset-code-sent-to-the-attacker-accepted-for-another-account) |
 <!-- INDEX:END -->
 
 ## Run the tests
