@@ -77,5 +77,18 @@ class FixServerSidePricing(unittest.TestCase):
             checkout_total([line("refund-adjustment", 1)], broken_catalog)
 
 
+    def test_line_that_is_a_string_is_rejected(self):
+        with self.assertRaises(InvalidCart):
+            checkout_total(["cable"], CATALOG)
+
+    def test_line_that_is_null_is_rejected(self):
+        with self.assertRaises(InvalidCart):
+            checkout_total([None], CATALOG)
+
+    def test_cart_that_is_an_object_instead_of_a_list_is_rejected(self):
+        with self.assertRaises(InvalidCart):
+            checkout_total({"sku": "cable", "quantity": 1}, CATALOG)
+
+
 if __name__ == "__main__":
     unittest.main()

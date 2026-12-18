@@ -55,12 +55,15 @@ def parse_quantity(raw_quantity: object) -> int:
     return raw_quantity
 
 
-def price_line(line: dict, catalog: dict[str, Decimal]) -> PricedLine:
+def price_line(line: object, catalog: dict[str, Decimal]) -> PricedLine:
     """Turn one client line into a priced line using only the server catalog.
 
     Any "unit_price" the client sent is ignored on purpose: the browser is
     under the attacker's control, so prices must come from our own data.
     """
+    # The JSON body is attacker-controlled, so even its shape must be checked.
+    if not isinstance(line, dict):
+        raise InvalidCart(f"cart line must be an object, got {type(line).__name__}")
     sku = line.get("sku")
     if not isinstance(sku, str) or sku not in catalog:
         raise InvalidCart(f"unknown product {sku!r}")
@@ -79,8 +82,10 @@ def merge_duplicate_skus(priced_lines: list[PricedLine]) -> dict[str, int]:
     return quantity_by_sku
 
 
-def checkout_total(cart_lines: list[dict], catalog: dict[str, Decimal]) -> Decimal:
+def checkout_total(cart_lines: object, catalog: dict[str, Decimal]) -> Decimal:
     """Price the cart on the server and return a non-negative total in cents precision."""
+    if not isinstance(cart_lines, list):
+        raise InvalidCart("cart must be a list of lines")
     if not cart_lines:
         raise InvalidCart("cart is empty")
     priced_lines = [price_line(line, catalog) for line in cart_lines]
