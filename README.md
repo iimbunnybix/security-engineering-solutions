@@ -135,6 +135,7 @@ Every problem folder has the same structure:
 | 118 | [Attackers took over accounts with a password reset code from their own mailbox](problems/118-reset-code-sent-to-the-attacker-accepted-for-another-account) |
 | 119 | [Attacker took over new customer workspaces with the shared starter password](problems/119-attacker-took-over-new-customer-workspaces-with-the-shared-starter-password) |
 | 120 | [Single-use coupon entered three times in one order took three discounts](problems/120-single-use-coupon-entered-three-times-in-one-order-took-three-discounts) |
+| 121 | [Users with accented passwords were locked out after switching phones, because passwords were hashed without Unicode normalization](problems/121-users-with-accented-passwords-were-locked-out-after-switching-phones-because-passwords-were-hashed-without-unicode-normalization) |
 <!-- INDEX:END -->
 
 ## Run the tests
