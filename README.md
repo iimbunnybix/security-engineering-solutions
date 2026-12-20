@@ -137,6 +137,7 @@ Every problem folder has the same structure:
 | 120 | [Single-use coupon entered three times in one order took three discounts](problems/120-single-use-coupon-entered-three-times-in-one-order-took-three-discounts) |
 | 121 | [Users with accented passwords were locked out after switching phones, because passwords were hashed without Unicode normalization](problems/121-users-with-accented-passwords-were-locked-out-after-switching-phones-because-passwords-were-hashed-without-unicode-normalization) |
 | 122 | [Former employee's personal API key kept exporting customer data for months after her account was deactivated](problems/122-former-employees-personal-api-key-kept-exporting-customer-data-for-months-after-her-account-was-deactivated) |
+| 123 | [Read-only calendar app gained write access by asking for more scopes when refreshing its token](problems/123-read-only-calendar-app-gained-write-access-by-asking-for-more-scopes-when-refreshing-its-token) |
 <!-- INDEX:END -->
 
 ## Run the tests
