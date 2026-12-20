@@ -138,6 +138,7 @@ Every problem folder has the same structure:
 | 121 | [Users with accented passwords were locked out after switching phones, because passwords were hashed without Unicode normalization](problems/121-users-with-accented-passwords-were-locked-out-after-switching-phones-because-passwords-were-hashed-without-unicode-normalization) |
 | 122 | [Former employee's personal API key kept exporting customer data for months after her account was deactivated](problems/122-former-employees-personal-api-key-kept-exporting-customer-data-for-months-after-her-account-was-deactivated) |
 | 123 | [Read-only calendar app gained write access by asking for more scopes when refreshing its token](problems/123-read-only-calendar-app-gained-write-access-by-asking-for-more-scopes-when-refreshing-its-token) |
+| 124 | [Session cookies stolen on hotel wifi because the site still answered plain http and the cookie had no Secure flag](problems/124-session-cookies-stolen-on-hotel-wifi-because-the-site-still-answered-plain-http-and-the-cookie-had-no-secure-flag) |
 <!-- INDEX:END -->
 
 ## Run the tests
