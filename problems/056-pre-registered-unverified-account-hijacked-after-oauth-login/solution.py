@@ -7,7 +7,8 @@ The victim now works in an account whose password the attacker set, and the
 attacker's open session keeps working ("pre-account hijacking"). This module
 links by email only when the provider vouches for that email, and when the
 existing account was never verified it deletes the unproven password and
-revokes every session before linking.
+revokes every session before linking. The same clean-up runs when the victim
+clicks the verification email that the attacker's sign-up sent her.
 """
 from __future__ import annotations
 
@@ -68,9 +69,20 @@ class AccountStore:
         self.accounts[account.email] = account
         return self.start_session(account)
 
-    def mark_email_verified(self, email: str) -> None:
-        """Called when the user clicks the link in the verification email."""
-        self.accounts[email.lower()].email_verified = True
+    def mark_email_verified(self, email: str, session_token: str | None = None) -> None:
+        """Called when the user clicks the link in the verification email.
+
+        session_token is the session cookie of the browser that opened the
+        link, if it has one.
+        """
+        account = self.accounts[email.lower()]
+        if account.email_verified:
+            return
+        # The click proves who owns the mailbox, not who chose the password.
+        # Only a browser already logged in to this account proves both.
+        if self.account_for_session(session_token) is not account:
+            take_over_unverified_account(self, account)
+        account.email_verified = True
 
     def login_with_password(self, email: str, password: str) -> str | None:
         """Return a new session token, or None if the password is wrong or removed."""
@@ -93,7 +105,8 @@ class AccountStore:
             if owner == account.email:
                 del self.sessions[token]
 
-    def account_for_session(self, token: str) -> Account | None:
+    def account_for_session(self, token: str | None) -> Account | None:
+        """Return the account a session belongs to, or None if there is none."""
         email = self.sessions.get(token)
         return None if email is None else self.accounts[email]
 

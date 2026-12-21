@@ -39,9 +39,13 @@ and open session kept working.
    (`take_over_unverified_account`): the password nobody proved is deleted
    and every session is revoked. The victim keeps the account; the attacker
    loses every way in.
-4. **Leaves verified accounts alone**: if the owner had verified the email,
-   both credentials belong to the same person, so the password and existing
-   sessions stay.
+4. **Leaves verified accounts alone**, so their password and sessions stay.
+
+This is only safe if "verified" also means the password belongs to the mailbox
+owner. The victim receives the verification email for the attacker's sign-up
+and may well click it, so `mark_email_verified` keeps the password and sessions
+only when the link is opened in a browser already logged in to that account.
+Otherwise it runs the same clean-up as step 3.
 
 The tests run the attack against the naive callback (the attacker's
 password and session still work) and against the fix (both are dead, the
@@ -53,6 +57,10 @@ victim's session works).
   password", which now goes to a verified address. Asking for the existing
   password before linking is the alternative, but the victim does not know
   the attacker's password, so it must be paired with "start fresh" anyway.
+- A real user who signs up on a laptop and opens the verification link on a
+  phone also loses the password and is logged out, and must set a new one with
+  "forgot password". Asking for the sign-up password on the verification page
+  avoids that, at the cost of one more step.
 - Anything the attacker put into the account before linking (data,
   webhooks, API keys, invited members) is still there. Products with
   stronger needs should block unverified accounts from creating such

@@ -74,14 +74,48 @@ class FixCleansUnverifiedAccount(unittest.TestCase):
         self.assertIsNone(store.login_with_password(VICTIM_EMAIL, attacker_password()))
 
 
+class FixCleansAccountWhenVictimVerifiesIt(unittest.TestCase):
+    """The victim clicks the verification email that the attacker's sign-up sent her."""
+
+    def setUp(self):
+        self.store, self.attacker_session = store_with_attacker_pre_registration()
+
+    def test_attacker_session_is_revoked_when_the_victim_verifies(self):
+        self.store.mark_email_verified(VICTIM_EMAIL)
+        self.assertIsNone(self.store.account_for_session(self.attacker_session))
+
+    def test_attacker_password_stops_working_when_the_victim_verifies(self):
+        self.store.mark_email_verified(VICTIM_EMAIL)
+        self.assertIsNone(self.store.login_with_password(VICTIM_EMAIL, attacker_password()))
+
+    def test_attacker_stays_out_after_the_victim_then_signs_in_with_google(self):
+        self.store.mark_email_verified(VICTIM_EMAIL)
+        oauth_login(self.store, google_identity())
+        self.assertIsNone(self.store.account_for_session(self.attacker_session))
+        self.assertIsNone(self.store.login_with_password(VICTIM_EMAIL, attacker_password()))
+
+    def test_session_of_another_account_does_not_protect_the_password(self):
+        other_session = self.store.signup_with_password("other@mail.example", victim_password())
+        self.store.mark_email_verified(VICTIM_EMAIL, other_session)
+        self.assertIsNone(self.store.login_with_password(VICTIM_EMAIL, attacker_password()))
+
+
 class FixKeepsLegitimateAccountsIntact(unittest.TestCase):
     def test_verified_password_account_keeps_password_and_sessions(self):
         store = AccountStore()
         existing_session = store.signup_with_password(VICTIM_EMAIL, victim_password())
-        store.mark_email_verified(VICTIM_EMAIL)
+        store.mark_email_verified(VICTIM_EMAIL, existing_session)
         oauth_login(store, google_identity())
         self.assertIsNotNone(store.login_with_password(VICTIM_EMAIL, victim_password()))
         self.assertIsNotNone(store.account_for_session(existing_session))
+
+    def test_clicking_the_verification_link_twice_keeps_password_and_sessions(self):
+        store = AccountStore()
+        session = store.signup_with_password(VICTIM_EMAIL, victim_password())
+        store.mark_email_verified(VICTIM_EMAIL, session)
+        store.mark_email_verified(VICTIM_EMAIL)
+        self.assertIsNotNone(store.account_for_session(session))
+        self.assertIsNotNone(store.login_with_password(VICTIM_EMAIL, victim_password()))
 
     def test_new_email_creates_a_linked_account(self):
         store = AccountStore()
