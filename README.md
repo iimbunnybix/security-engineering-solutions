@@ -142,6 +142,7 @@ Every problem folder has the same structure:
 | 125 | [A prize website read customers' private support chats while they were logged in to the shop](problems/125-prize-website-read-private-support-chats-because-the-websocket-handshake-ignored-the-origin) |
 | 126 | [Security testers submitted forms in a customer's name although the secret form token had only ever been sent over HTTPS](problems/126-compressed-page-sizes-revealed-the-csrf-token-because-the-page-repeated-the-search-text) |
 | 127 | [Any customer could download another company's contracts because the API checked the project in the URL but not the file's project](problems/127-any-customer-could-download-another-companys-contracts-because-the-api-checked-the-project-in-the-url-but-not-the-files-project) |
+| 128 | [Stolen 15-minute access tokens worked for months because the new login service wrote exp in milliseconds](problems/128-stolen-15-minute-access-tokens-worked-for-months-because-the-new-login-service-wrote-exp-in-milliseconds) |
 <!-- INDEX:END -->
 
 ## Run the tests
