@@ -144,6 +144,7 @@ Every problem folder has the same structure:
 | 127 | [Any customer could download another company's contracts because the API checked the project in the URL but not the file's project](problems/127-any-customer-could-download-another-companys-contracts-because-the-api-checked-the-project-in-the-url-but-not-the-files-project) |
 | 128 | [Stolen 15-minute access tokens worked for months because the new login service wrote exp in milliseconds](problems/128-stolen-15-minute-access-tokens-worked-for-months-because-the-new-login-service-wrote-exp-in-milliseconds) |
 | 129 | [Guest Wi-Fi users reached the admin API because the office IP allowlist compared address strings](problems/129-guest-wifi-users-reached-the-admin-api-because-the-office-ip-allowlist-compared-address-strings) |
+| 130 | [Any logged-in user could delete accounts in production because the admin check was an assert and Python ran with -O](problems/130-any-logged-in-user-could-delete-accounts-in-production-because-the-admin-check-was-an-assert-and-python-ran-with-O) |
 <!-- INDEX:END -->
 
 ## Run the tests
