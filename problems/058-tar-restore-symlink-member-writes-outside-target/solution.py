@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import posixpath
 import tarfile
+import tempfile
 from pathlib import Path
 from typing import BinaryIO
 
@@ -44,6 +45,27 @@ def _write_member_file(archive: tarfile.TarFile, member: tarfile.TarInfo, target
     with source, open(target, "wb") as output:
         while chunk := source.read(COPY_CHUNK_BYTES):
             output.write(chunk)
+
+
+def _replace_with_member_file(archive: tarfile.TarFile, member: tarfile.TarInfo, target: Path) -> None:
+    """Write the member to a brand-new file, then rename it over the target.
+
+    Opening an existing name for writing would write through a hardlink left
+    in the workspace (same inode as a server file). A fresh temp file plus
+    os.replace swaps the directory entry instead, so any old hardlink or
+    symlink at that name is simply detached and the server file is untouched.
+    """
+    handle, temp_name = tempfile.mkstemp(dir=target.parent, prefix=".restore-")
+    try:
+        source = archive.extractfile(member)
+        with source, os.fdopen(handle, "wb") as output:
+            while chunk := source.read(COPY_CHUNK_BYTES):
+                output.write(chunk)
+        os.chmod(temp_name, SAFE_FILE_MODE)
+        os.replace(temp_name, target)
+    except BaseException:
+        Path(temp_name).unlink(missing_ok=True)
+        raise
 
 
 def naive_restore(archive_file: BinaryIO, destination: Path) -> None:
@@ -116,7 +138,6 @@ def safe_restore(archive_file: BinaryIO, destination: Path) -> list[str]:
                 target.mkdir(mode=SAFE_DIR_MODE, parents=True, exist_ok=True)
                 continue
             target.parent.mkdir(mode=SAFE_DIR_MODE, parents=True, exist_ok=True)
-            _write_member_file(archive, member, target)
-            target.chmod(SAFE_FILE_MODE)
+            _replace_with_member_file(archive, member, target)
             restored.append(member.name)
     return restored

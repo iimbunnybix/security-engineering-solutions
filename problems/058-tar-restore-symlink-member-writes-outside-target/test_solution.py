@@ -103,6 +103,24 @@ class FixRefusesLinks(TempFolders):
             safe_restore(archive, self.workspace)
         self.assertNotIn("DEBUG", self.server_secret.read_text())
 
+    def test_existing_hardlink_in_destination_is_not_written_through(self):
+        # Left behind by an earlier restore with the old code.
+        os.link(self.server_secret, self.workspace / "notes.txt")
+        original = self.server_secret.read_text()
+        safe_restore(build_tar([("file", "notes.txt", "DEBUG = True\n")]), self.workspace)
+        self.assertEqual(self.server_secret.read_text(), original)
+        self.assertEqual((self.workspace / "notes.txt").read_text(), "DEBUG = True\n")
+
+    def test_existing_hardlink_target_keeps_its_permissions(self):
+        os.chmod(self.server_secret, 0o600)
+        os.link(self.server_secret, self.workspace / "notes.txt")
+        safe_restore(build_tar([("file", "notes.txt", "x")]), self.workspace)
+        self.assertEqual(self.server_secret.stat().st_mode & 0o777, 0o600)
+
+    def test_no_temporary_files_are_left_behind(self):
+        safe_restore(build_tar([("file", "docs/a.txt", "a")]), self.workspace)
+        self.assertEqual(sorted(path.name for path in (self.workspace / "docs").iterdir()), ["a.txt"])
+
     def test_dotdot_and_absolute_names_are_refused(self):
         for name in ["../escape.txt", "/etc/escape.txt", "docs/../../escape.txt"]:
             with self.subTest(name=name), self.assertRaises(UnsafeArchive):

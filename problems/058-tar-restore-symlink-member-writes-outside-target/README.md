@@ -40,7 +40,12 @@ archive's own links exist on disk; checking names is not enough.
    chained later).
 3. **Checks the resolved path** of each target is inside the workspace,
    which also catches a symlink already present in the destination.
-4. **Normalises permissions** to `0644` / `0755`, so setuid or
+4. **Never writes into an existing file.** Each file is written to a new
+   temporary file in the same folder and renamed over the target with
+   `os.replace`. A hardlink already in the workspace (for example the
+   `notes.txt` left by the old code) is detached instead of written
+   through, so the server file it shares an inode with stays unchanged.
+5. **Normalises permissions** to `0644` / `0755`, so setuid or
    world-writable bits in the archive are dropped.
 
 Files are copied with `extractfile()` rather than `tarfile.extract`, so
