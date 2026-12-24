@@ -146,6 +146,7 @@ Every problem folder has the same structure:
 | 129 | [Guest Wi-Fi users reached the admin API because the office IP allowlist compared address strings](problems/129-guest-wifi-users-reached-the-admin-api-because-the-office-ip-allowlist-compared-address-strings) |
 | 130 | [Any logged-in user could delete accounts in production because the admin check was an assert and Python ran with -O](problems/130-any-logged-in-user-could-delete-accounts-in-production-because-the-admin-check-was-an-assert-and-python-ran-with-O) |
 | 131 | [Attacker's weekly report listed other companies' orders because a saved display name was pasted into SQL](problems/131-attackers-weekly-report-listed-other-companies-orders-because-a-saved-display-name-was-pasted-into-sql) |
+| 132 | [Offboarded employee kept using the admin app for weeks because deprovisioning never revoked existing tokens](problems/132-offboarded-employee-kept-using-the-admin-app-for-weeks-because-deprovisioning-never-revoked-existing-tokens) |
 <!-- INDEX:END -->
 
 ## Run the tests
