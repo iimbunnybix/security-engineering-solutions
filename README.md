@@ -149,6 +149,7 @@ Every problem folder has the same structure:
 | 132 | [Offboarded employee kept using the admin app for weeks because deprovisioning never revoked existing tokens](problems/132-offboarded-employee-kept-using-the-admin-app-for-weeks-because-deprovisioning-never-revoked-existing-tokens) |
 | 133 | [Attacker reset the password after the victim moved the account to a new email because old reset links stayed valid](problems/133-attacker-reset-the-password-after-the-victim-moved-the-account-to-a-new-email-because-old-reset-links-stayed-valid) |
 | 134 | [Wallet sent money it did not have after a transfer of NaN passed every limit check](problems/134-wallet-sent-money-it-did-not-have-after-a-transfer-of-nan-passed-every-limit-check) |
+| 135 | [Merchant shipping formula ran arbitrary Python on the checkout server, because eval was "sandboxed" only by removing builtins](problems/135-merchant-shipping-formula-ran-arbitrary-python-on-the-checkout-server-because-eval-was-sandboxed-only-by-removing-builtins) |
 <!-- INDEX:END -->
 
 ## Run the tests
