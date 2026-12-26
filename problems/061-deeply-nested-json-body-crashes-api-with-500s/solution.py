@@ -89,14 +89,19 @@ def max_nesting_depth(body: str, limit: int) -> int:
     return deepest
 
 
-def parse_limited_json(body: str, limit: int = MAX_NESTING_DEPTH) -> Any:
+def parse_limited_json(body: str | bytes, limit: int = MAX_NESTING_DEPTH) -> Any:
     """Parse JSON only if its nesting depth is within ``limit``."""
+    # Frameworks often pass the raw body as bytes. Decode first so the scanner
+    # compares characters, not ints; bad UTF-8 raises UnicodeDecodeError (a
+    # ValueError), which the handler turns into a 400.
+    if isinstance(body, (bytes, bytearray)):
+        body = body.decode("utf-8")
     if max_nesting_depth(body, limit) > limit:
         raise TooDeeplyNested(f"JSON nesting deeper than {limit} levels")
     return json.loads(body)
 
 
-def handle_save_draft(body: str) -> Response:
+def handle_save_draft(body: str | bytes) -> Response:
     """Fixed handler: depth is checked first, every parse failure is a 400."""
     try:
         document = parse_limited_json(body)

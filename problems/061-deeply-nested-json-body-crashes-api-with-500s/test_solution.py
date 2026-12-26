@@ -1,7 +1,7 @@
 import json
 import unittest
 
-from solution import (MAX_NESTING_DEPTH, TooDeeplyNested, handle_save_draft,
+from solution import (MAX_NESTING_DEPTH, Response, TooDeeplyNested, handle_save_draft,
                       max_nesting_depth, naive_handle_save_draft, parse_limited_json)
 
 ATTACK_DEPTH = 100_000
@@ -71,6 +71,20 @@ class FixScannerIgnoresBracketsInStrings(unittest.TestCase):
     def test_scan_stops_early_once_over_the_limit(self):
         # The result is limit + 1, not the full 100,000: the loop returned early.
         self.assertEqual(max_nesting_depth("[" * ATTACK_DEPTH, 5), 6)
+
+
+class FixAcceptsBytesBodies(unittest.TestCase):
+    """Frameworks often hand the raw body over as bytes, which json.loads accepts."""
+
+    def test_valid_bytes_body_is_saved(self):
+        self.assertEqual(handle_save_draft(b'{"title": "hi"}').status, 200)
+
+    def test_deeply_nested_bytes_body_gets_a_400(self):
+        response = handle_save_draft(b"[" * ATTACK_DEPTH)
+        self.assertEqual(response, Response(400, "JSON nested too deeply"))
+
+    def test_bytes_body_that_is_not_utf8_gets_a_400(self):
+        self.assertEqual(handle_save_draft(b"\xff\xfe"), Response(400, "invalid JSON"))
 
 
 if __name__ == "__main__":
