@@ -151,6 +151,7 @@ Every problem folder has the same structure:
 | 134 | [Wallet sent money it did not have after a transfer of NaN passed every limit check](problems/134-wallet-sent-money-it-did-not-have-after-a-transfer-of-nan-passed-every-limit-check) |
 | 135 | [Merchant shipping formula ran arbitrary Python on the checkout server, because eval was "sandboxed" only by removing builtins](problems/135-merchant-shipping-formula-ran-arbitrary-python-on-the-checkout-server-because-eval-was-sandboxed-only-by-removing-builtins) |
 | 136 | [Customers changed other customers' delivery addresses, because the permission check read the account id from the URL and the update read it from the body](problems/136-customers-changed-other-customers-delivery-addresses-because-the-permission-check-read-the-account-id-from-the-url-and-the-update-read-it-from-the-body) |
+| 137 | [Injected review script ran despite the Content-Security-Policy, because the CSP nonce was the same on every page](problems/137-injected-review-script-ran-despite-the-content-security-policy-because-the-csp-nonce-was-the-same-on-every-page) |
 <!-- INDEX:END -->
 
 ## Run the tests
