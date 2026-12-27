@@ -53,7 +53,10 @@ instead of 3,000, while 100 real users in different ranges all get codes.
 - Providers offer fraud scoring and per-country spend caps; use them too, as
   they see traffic across many customers.
 - Counters here are in memory for one process; production needs a shared
-  store (e.g. Redis) so all instances share the same limits.
+  store (e.g. Redis) so all instances share the same limits. Keys must
+  expire there too (Redis `EXPIRE`); here the counter deletes a key once its
+  events leave the window and sweeps all keys once per window, because a bot
+  that tries each number once would otherwise grow memory without limit.
 
 ## Run
 ```bash

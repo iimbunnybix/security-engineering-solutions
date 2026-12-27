@@ -1,7 +1,7 @@
 import unittest
 
 from solution import (GLOBAL_HOURLY_LIMIT, PER_NUMBER_HOURLY_LIMIT, PER_PREFIX_HOURLY_LIMIT,
-                      WINDOW_SECONDS, NaiveOtpSender, OtpSender, SmsGateway)
+                      WINDOW_SECONDS, NaiveOtpSender, OtpSender, SlidingWindowCounter, SmsGateway)
 
 PUMPED_NUMBERS = 1000
 
@@ -89,6 +89,31 @@ class FixLimitsMatchTheAttack(unittest.TestCase):
         for _ in range(GLOBAL_HOURLY_LIMIT * 2):
             self.sender.request_code("+88200000001")
         self.assertTrue(self.sender.request_code("+919820012345"))
+
+
+class FixCounterMemoryIsBounded(unittest.TestCase):
+    def test_asking_about_an_unknown_key_does_not_store_it(self):
+        counter = SlidingWindowCounter(FakeClock())
+        self.assertEqual(counter.count("+919820000001"), 0)
+        self.assertEqual(counter.events, {})
+
+    def test_key_is_deleted_once_its_events_expire(self):
+        clock = FakeClock()
+        counter = SlidingWindowCounter(clock)
+        counter.record("+919820000001")
+        clock.advance(WINDOW_SECONDS + 1)
+        self.assertEqual(counter.count("+919820000001"), 0)
+        self.assertNotIn("+919820000001", counter.events)
+
+    def test_numbers_tried_once_by_a_bot_do_not_pile_up(self):
+        clock = FakeClock()
+        sender = OtpSender(SmsGateway(), clock)
+        requests_per_hour = 100
+        for phone in spread_out_users(20 * requests_per_hour):
+            clock.advance(WINDOW_SECONDS / requests_per_hour)
+            sender.request_code(phone)
+        # Only the last one to two windows of numbers may still be stored.
+        self.assertLessEqual(len(sender.per_number.events), 2 * requests_per_hour)
 
 
 if __name__ == "__main__":

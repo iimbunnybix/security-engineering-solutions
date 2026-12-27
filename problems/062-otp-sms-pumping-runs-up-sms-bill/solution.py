@@ -10,7 +10,7 @@ budget, on top of the per-number limit.
 """
 from __future__ import annotations
 
-from collections import defaultdict, deque
+from collections import deque
 from typing import Callable
 
 Clock = Callable[[], float]
@@ -39,24 +39,55 @@ class SmsGateway:
 
 
 class SlidingWindowCounter:
-    """Counts events per key within the last WINDOW_SECONDS."""
+    """Counts events per key within the last WINDOW_SECONDS.
+
+    Keys with no events left in the window are deleted, so memory follows the
+    traffic of the last hour, not every phone number a bot has ever tried.
+    """
 
     def __init__(self, clock: Clock) -> None:
         self.clock = clock
-        self.events: dict[str, deque[float]] = defaultdict(deque)
+        self.events: dict[str, deque[float]] = {}
+        self.next_sweep_at = clock() + WINDOW_SECONDS
 
     def count(self, key: str) -> int:
         """Number of events for ``key`` still inside the window."""
-        timestamps = self.events[key]
-        cutoff = self.clock() - WINDOW_SECONDS
-        # Drop expired events so the window slides and memory stays bounded.
-        while timestamps and timestamps[0] <= cutoff:
-            timestamps.popleft()
+        # .get() so that merely asking about a key never creates an entry.
+        timestamps = self.events.get(key)
+        if timestamps is None:
+            return 0
+        self._drop_expired(timestamps)
+        if not timestamps:
+            del self.events[key]
         return len(timestamps)
 
     def record(self, key: str) -> None:
         """Remember one event for ``key`` at the current time."""
-        self.events[key].append(self.clock())
+        self._sweep_if_due()
+        self.events.setdefault(key, deque()).append(self.clock())
+
+    def _drop_expired(self, timestamps: deque[float]) -> None:
+        """Remove timestamps older than the window from the front of the deque."""
+        cutoff = self.clock() - WINDOW_SECONDS
+        while timestamps and timestamps[0] <= cutoff:
+            timestamps.popleft()
+
+    def _sweep_if_due(self) -> None:
+        """Once per window, delete keys that are never asked about again.
+
+        A bot walking a number range touches each number once, so pruning only
+        on count() would keep those keys forever. Sweeping once per window costs
+        O(keys) per hour, and keeps at most about two windows of events.
+        """
+        now = self.clock()
+        if now < self.next_sweep_at:
+            return
+        for key in list(self.events):
+            timestamps = self.events[key]
+            self._drop_expired(timestamps)
+            if not timestamps:
+                del self.events[key]
+        self.next_sweep_at = now + WINDOW_SECONDS
 
 
 class NaiveOtpSender:
