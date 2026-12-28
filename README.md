@@ -154,6 +154,7 @@ Every problem folder has the same structure:
 | 137 | [Injected review script ran despite the Content-Security-Policy, because the CSP nonce was the same on every page](problems/137-injected-review-script-ran-despite-the-content-security-policy-because-the-csp-nonce-was-the-same-on-every-page) |
 | 138 | [Forged payment webhooks shipped unpaid orders, because the sender check trusted the attacker's own reverse DNS record](problems/138-forged-payment-webhooks-shipped-unpaid-orders-because-the-sender-check-trusted-the-attackers-own-reverse-dns-record) |
 | 139 | [Business users got "link expired" and a mail scanner got their sessions, because the magic login link signed in on GET](problems/139-business-users-got-link-expired-and-a-mail-scanner-got-their-sessions-because-the-magic-login-link-signed-in-on-get) |
+| 140 | [Stolen session token kept working for a day after the user logged out, because logout only deleted the browser cookie](problems/140-stolen-session-token-kept-working-for-a-day-after-the-user-logged-out-because-logout-only-deleted-the-browser-cookie) |
 <!-- INDEX:END -->
 
 ## Run the tests
