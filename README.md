@@ -153,6 +153,7 @@ Every problem folder has the same structure:
 | 136 | [Customers changed other customers' delivery addresses, because the permission check read the account id from the URL and the update read it from the body](problems/136-customers-changed-other-customers-delivery-addresses-because-the-permission-check-read-the-account-id-from-the-url-and-the-update-read-it-from-the-body) |
 | 137 | [Injected review script ran despite the Content-Security-Policy, because the CSP nonce was the same on every page](problems/137-injected-review-script-ran-despite-the-content-security-policy-because-the-csp-nonce-was-the-same-on-every-page) |
 | 138 | [Forged payment webhooks shipped unpaid orders, because the sender check trusted the attacker's own reverse DNS record](problems/138-forged-payment-webhooks-shipped-unpaid-orders-because-the-sender-check-trusted-the-attackers-own-reverse-dns-record) |
+| 139 | [Business users got "link expired" and a mail scanner got their sessions, because the magic login link signed in on GET](problems/139-business-users-got-link-expired-and-a-mail-scanner-got-their-sessions-because-the-magic-login-link-signed-in-on-get) |
 <!-- INDEX:END -->
 
 ## Run the tests
