@@ -27,6 +27,10 @@ CONFUSABLE_TO_LATIN = {
     "ο": "o", "α": "a", "ν": "v", "ι": "i", "ρ": "p", "τ": "t", "κ": "k",  # Greek
     "0": "o", "1": "l",                                                     # digits
 }
+# Capital "I" and small "l" are drawn identically in most sans-serif fonts,
+# but case-folding turns "I" into "i", so it needs its own mapping step.
+CAPITAL_I = "I"
+SMALL_L = "l"
 # Characters that belong to no script and may appear in any username.
 SCRIPT_NEUTRAL = set("0123456789_-.")
 
@@ -69,6 +73,18 @@ def skeleton(username: str) -> str:
     return "".join(mapped)
 
 
+def skeletons(username: str) -> set[str]:
+    """Every skeleton the name could be read as.
+
+    "Ivan" might be read as "ivan" (case-insensitive match) or as "lvan"
+    (capital I looks like small l), so both readings must collide.
+    """
+    readings = {skeleton(username)}
+    if CAPITAL_I in username:
+        readings.add(skeleton(username.replace(CAPITAL_I, SMALL_L)))
+    return readings
+
+
 def script_of(char: str) -> str:
     """Script name taken from the Unicode character name, e.g. "LATIN", "CYRILLIC"."""
     name = unicodedata.name(char, "UNKNOWN")
@@ -97,14 +113,15 @@ class UsernameRegistry:
             raise UsernameRejected("username contains invisible characters")
         if len(scripts_used(username)) > 1:
             raise UsernameRejected("username mixes letters from different alphabets")
-        name_skeleton = skeleton(username)
-        if name_skeleton in self._reserved_skeletons:
-            raise UsernameRejected("username looks like a reserved name")
-        if name_skeleton in self._owner_by_skeleton:
-            owner = self._owner_by_skeleton[name_skeleton]
-            raise UsernameRejected(f"username looks like existing user {owner!r}")
+        for name_skeleton in skeletons(username):
+            if name_skeleton in self._reserved_skeletons:
+                raise UsernameRejected("username looks like a reserved name")
+            if name_skeleton in self._owner_by_skeleton:
+                owner = self._owner_by_skeleton[name_skeleton]
+                raise UsernameRejected(f"username looks like existing user {owner!r}")
 
     def register(self, username: str) -> None:
         """Check, then store the name exactly as the user typed it."""
         self.check(username)
-        self._owner_by_skeleton[skeleton(username)] = username
+        for name_skeleton in skeletons(username):
+            self._owner_by_skeleton[name_skeleton] = username

@@ -36,7 +36,9 @@ UTS #39):
    `ѕ`->`s`, `0`->`o`, `1`->`l`, ...).
 2. Reserved names are stored as skeletons; a new name whose skeleton equals
    one is rejected. Existing users are indexed by skeleton too, so `rahu1`
-   collides with `rahul` and `Priya` with `priya`.
+   collides with `rahul` and `Priya` with `priya`. A name containing a
+   capital `I` is also checked with `I` read as `l` (`skeletons()`), because
+   case-folding alone would turn `officiaI` into `officiai` and let it pass.
 3. Names with invisible characters, or with letters from more than one
    script (Latin plus Cyrillic), are rejected outright: a real person's name
    almost never mixes alphabets.

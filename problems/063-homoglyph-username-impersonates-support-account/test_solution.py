@@ -73,6 +73,29 @@ class FixExistingUserLookAlikes(unittest.TestCase):
         with self.assertRaises(UsernameRejected):
             registry.check("Priya")
 
+    def test_capital_i_for_letter_l_collides_with_existing_user(self):
+        registry = registry_with("rahul")
+        with self.assertRaisesRegex(UsernameRejected, "rahul"):
+            registry.check("rahuI")
+
+    def test_small_l_for_capital_i_collides_with_existing_user(self):
+        registry = registry_with("Ivan")
+        with self.assertRaisesRegex(UsernameRejected, "Ivan"):
+            registry.check("lvan")
+
+    def test_lower_case_name_still_collides_with_capitalised_user(self):
+        registry = registry_with("Ivan")
+        with self.assertRaisesRegex(UsernameRejected, "Ivan"):
+            registry.check("ivan")
+
+
+class FixCapitalILookAlikes(unittest.TestCase):
+    def test_capital_i_for_l_in_reserved_name_is_rejected(self):
+        for username in ["officiaI", "heIp"]:
+            with self.subTest(username=username):
+                with self.assertRaisesRegex(UsernameRejected, "reserved"):
+                    UsernameRegistry().check(username)
+
 
 class FixLegitimateNames(unittest.TestCase):
     def test_ordinary_name_is_accepted(self):
