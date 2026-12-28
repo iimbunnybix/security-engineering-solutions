@@ -41,7 +41,9 @@ UTS #39):
    case-folding alone would turn `officiaI` into `officiai` and let it pass.
 3. Names with invisible characters, or with letters from more than one
    script (Latin plus Cyrillic), are rejected outright: a real person's name
-   almost never mixes alphabets.
+   almost never mixes alphabets. Japanese (kanji + hiragana + katakana) and
+   Korean (hangul + hanja) are treated as one writing system each, as UTS #39
+   does, so `山田たろう` is accepted.
 
 Names in one non-Latin script (`иван`) and accented Latin names (`josé.m`)
 are still accepted, and the name is stored as typed for display.

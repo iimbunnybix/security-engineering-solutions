@@ -104,6 +104,16 @@ class FixLegitimateNames(unittest.TestCase):
     def test_name_in_one_non_latin_script_is_accepted(self):
         registry_with("иван")
 
+    def test_japanese_name_mixing_kanji_and_kana_is_accepted(self):
+        registry_with("山田たろう", "スズキー郎")
+
+    def test_korean_name_mixing_hangul_and_hanja_is_accepted(self):
+        registry_with("김民준")
+
+    def test_latin_mixed_with_japanese_is_still_rejected(self):
+        with self.assertRaisesRegex(UsernameRejected, "alphabets"):
+            UsernameRegistry().check("supportたろう")
+
     def test_accented_latin_name_is_accepted(self):
         registry_with("josé.m")
 

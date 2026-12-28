@@ -34,6 +34,12 @@ SMALL_L = "l"
 # Characters that belong to no script and may appear in any username.
 SCRIPT_NEUTRAL = set("0123456789_-.")
 
+# Writing systems that legitimately mix several Unicode scripts in one word
+# (UTS #39 "augmented scripts"): Japanese mixes kanji, hiragana and katakana;
+# Korean mixes hangul and hanja.
+JAPANESE_SCRIPTS = {"CJK", "HIRAGANA", "KATAKANA", "KATAKANA-HIRAGANA"}
+KOREAN_SCRIPTS = {"CJK", "HANGUL"}
+
 
 class UsernameRejected(ValueError):
     """The username is reserved, taken, or could be mistaken for one that is."""
@@ -100,6 +106,16 @@ def scripts_used(username: str) -> set[str]:
     return scripts
 
 
+def mixes_alphabets(username: str) -> bool:
+    """True if the name mixes scripts in a way no real writing system does."""
+    scripts = scripts_used(username)
+    if len(scripts) <= 1:
+        return False
+    if scripts <= JAPANESE_SCRIPTS or scripts <= KOREAN_SCRIPTS:
+        return False
+    return True
+
+
 class UsernameRegistry:
     """Registered users, indexed by skeleton so look-alikes collide."""
 
@@ -111,7 +127,7 @@ class UsernameRegistry:
         """Raise UsernameRejected with a reason, or return if the name is fine."""
         if remove_invisible(username) != username:
             raise UsernameRejected("username contains invisible characters")
-        if len(scripts_used(username)) > 1:
+        if mixes_alphabets(username):
             raise UsernameRejected("username mixes letters from different alphabets")
         for name_skeleton in skeletons(username):
             if name_skeleton in self._reserved_skeletons:
