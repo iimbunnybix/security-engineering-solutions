@@ -155,6 +155,7 @@ Every problem folder has the same structure:
 | 138 | [Forged payment webhooks shipped unpaid orders, because the sender check trusted the attacker's own reverse DNS record](problems/138-forged-payment-webhooks-shipped-unpaid-orders-because-the-sender-check-trusted-the-attackers-own-reverse-dns-record) |
 | 139 | [Business users got "link expired" and a mail scanner got their sessions, because the magic login link signed in on GET](problems/139-business-users-got-link-expired-and-a-mail-scanner-got-their-sessions-because-the-magic-login-link-signed-in-on-get) |
 | 140 | [Stolen session token kept working for a day after the user logged out, because logout only deleted the browser cookie](problems/140-stolen-session-token-kept-working-for-a-day-after-the-user-logged-out-because-logout-only-deleted-the-browser-cookie) |
+| 141 | [Botnet password spraying took over accounts without tripping the per-account or per-IP login limits](problems/141-botnet-password-spraying-took-over-accounts-without-tripping-per-account-or-per-ip-login-limits) |
 <!-- INDEX:END -->
 
 ## Run the tests
