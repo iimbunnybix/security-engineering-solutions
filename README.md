@@ -156,6 +156,7 @@ Every problem folder has the same structure:
 | 139 | [Business users got "link expired" and a mail scanner got their sessions, because the magic login link signed in on GET](problems/139-business-users-got-link-expired-and-a-mail-scanner-got-their-sessions-because-the-magic-login-link-signed-in-on-get) |
 | 140 | [Stolen session token kept working for a day after the user logged out, because logout only deleted the browser cookie](problems/140-stolen-session-token-kept-working-for-a-day-after-the-user-logged-out-because-logout-only-deleted-the-browser-cookie) |
 | 141 | [Botnet password spraying took over accounts without tripping the per-account or per-IP login limits](problems/141-botnet-password-spraying-took-over-accounts-without-tripping-per-account-or-per-ip-login-limits) |
+| 142 | [Clerk opened malware listed as invoice_annexe.pdf because a hidden right-to-left override reversed the .exe extension](problems/142-clerk-opened-malware-listed-as-invoice-annexe-pdf-because-a-hidden-right-to-left-override-reversed-the-exe-extension) |
 <!-- INDEX:END -->
 
 ## Run the tests
