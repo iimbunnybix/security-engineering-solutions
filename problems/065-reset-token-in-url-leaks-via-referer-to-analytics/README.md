@@ -44,10 +44,12 @@ third-party script on the page can read `location.href` directly.
    loads no resources and itself carries `Referrer-Policy: no-referrer`.
 3. **The form page is clean.** `/reset` is served with
    `Referrer-Policy: no-referrer` and `Cache-Control: no-store`, loads only
-   same-origin files, and the session is deleted as soon as the new password
-   is saved.
+   same-origin files. As soon as the new password is saved, every
+   outstanding token and reset session for that email is deleted, not just
+   the one used, so an older leaked link from an earlier "send again"
+   cannot overwrite the new password.
 
-The 26 tests show the naive page leaking the token to all three vendors,
+The 29 tests show the naive page leaking the token to all three vendors,
 the fixed flow sending no Referer at all, and the policy edge cases
 (downgrade, port differences, fragments, over-long URLs, header parsing).
 

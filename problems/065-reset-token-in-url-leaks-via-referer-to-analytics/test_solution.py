@@ -100,6 +100,26 @@ class FixedFlowNeverLeaksTheToken(unittest.TestCase):
         self.assertFalse(self.service.submit(cookies, "attacker passphrase 2"))
         self.assertIn(EMAIL, self.service.passwords)
 
+    def test_older_token_is_rejected_after_a_reset_with_a_newer_token(self):
+        leaked_token = self.service.issue_token(EMAIL)
+        newer_token = self.service.issue_token(EMAIL)
+        _, redirect, _, _ = run_fixed_flow(self.service, newer_token)
+        self.assertTrue(self.service.submit(cookie_from(redirect), "owner passphrase"))
+        self.assertEqual(self.service.start(self.service.reset_link(leaked_token)).status, 400)
+
+    def test_other_open_session_for_the_same_email_is_refused_after_a_reset(self):
+        other_token = self.service.issue_token(EMAIL)
+        _, other_redirect, _, _ = run_fixed_flow(self.service, other_token)
+        _, redirect, _, _ = run_fixed_flow(self.service, self.token)
+        self.assertTrue(self.service.submit(cookie_from(redirect), "owner passphrase"))
+        self.assertFalse(self.service.submit(cookie_from(other_redirect), "attacker passphrase"))
+
+    def test_reset_does_not_revoke_another_users_token(self):
+        other_user_token = self.service.issue_token("ravi@mail.example")
+        _, redirect, _, _ = run_fixed_flow(self.service, self.token)
+        self.service.submit(cookie_from(redirect), "owner passphrase")
+        self.assertEqual(self.service.start(self.service.reset_link(other_user_token)).status, 303)
+
     def test_form_without_cookie_is_refused(self):
         self.assertEqual(self.service.form({}).status, 403)
 

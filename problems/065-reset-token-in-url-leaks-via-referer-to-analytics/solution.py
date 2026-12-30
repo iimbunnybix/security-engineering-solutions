@@ -186,9 +186,21 @@ class ResetService:
         email = self._session_email(cookies)
         if email is None:
             return False
-        del self.sessions[hash_secret(cookies[SESSION_COOKIE])]
         self.passwords[email] = hash_secret(new_password)  # real code: a slow password hash
+        self._revoke_everything_for(email)
         return True
+
+    def _revoke_everything_for(self, email: str) -> None:
+        """Drop every outstanding token and reset session for this email.
+
+        Users often press "send again", so several links can be live at once.
+        Without this, an older leaked link still works after the owner has
+        reset with the newer one, and can overwrite the new password.
+        """
+        for store in (self.tokens, self.sessions):
+            stale_hashes = [key for key, (owner, _) in store.items() if owner == email]
+            for key in stale_hashes:
+                del store[key]
 
 
 def cookie_from(response: Response) -> dict[str, str]:
