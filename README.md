@@ -158,6 +158,7 @@ Every problem folder has the same structure:
 | 141 | [Botnet password spraying took over accounts without tripping the per-account or per-IP login limits](problems/141-botnet-password-spraying-took-over-accounts-without-tripping-per-account-or-per-ip-login-limits) |
 | 142 | [Clerk opened malware listed as invoice_annexe.pdf because a hidden right-to-left override reversed the .exe extension](problems/142-clerk-opened-malware-listed-as-invoice-annexe-pdf-because-a-hidden-right-to-left-override-reversed-the-exe-extension) |
 | 143 | [An attacker forged admin session tokens after cracking the short JWT signing secret offline from one valid token](problems/143-attacker-forged-admin-session-tokens-after-cracking-the-short-jwt-signing-secret-offline-from-one-valid-token) |
+| 144 | [An attacker with a stolen password skipped MFA by sending the "remember this device" cookie from his own account](problems/144-attacker-with-a-stolen-password-skipped-mfa-by-sending-the-remember-this-device-cookie-from-his-own-account) |
 <!-- INDEX:END -->
 
 ## Run the tests
