@@ -160,6 +160,7 @@ Every problem folder has the same structure:
 | 143 | [An attacker forged admin session tokens after cracking the short JWT signing secret offline from one valid token](problems/143-attacker-forged-admin-session-tokens-after-cracking-the-short-jwt-signing-secret-offline-from-one-valid-token) |
 | 144 | [An attacker with a stolen password skipped MFA by sending the "remember this device" cookie from his own account](problems/144-attacker-with-a-stolen-password-skipped-mfa-by-sending-the-remember-this-device-cookie-from-his-own-account) |
 | 145 | [A logged-in user deleted other customers' accounts, because the device id was pasted into an internal service URL and "../" segments changed the path](problems/145-a-user-deleted-other-customers-accounts-because-the-device-id-was-pasted-into-an-internal-service-url-and-dot-dot-segments-changed-the-path) |
+| 146 | [An attacker received a victim's password reset link by sending the email field as a list with his own address second](problems/146-attacker-received-victims-password-reset-link-by-sending-the-email-field-as-a-list-with-his-own-address-second) |
 <!-- INDEX:END -->
 
 ## Run the tests
