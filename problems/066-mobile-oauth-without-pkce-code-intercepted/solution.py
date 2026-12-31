@@ -26,6 +26,7 @@ VERIFIER_MAX_LENGTH = 128
 UNRESERVED_CHARACTERS = frozenset(string.ascii_letters + string.digits + "-._~")
 # 64 random bytes -> 86 base64url characters, well inside 43..128.
 VERIFIER_RANDOM_BYTES = 64
+BASE64URL_CHARACTERS = frozenset(string.ascii_letters + string.digits + "-_")
 S256_CHALLENGE_LENGTH = 43  # 32-byte SHA-256 digest, base64url without padding
 CODE_TTL_SECONDS = 60
 CLIENT_ID = "shop-mobile-app"
@@ -97,6 +98,17 @@ def s256_challenge(verifier: str) -> str:
     return base64.urlsafe_b64encode(digest).decode("ascii").rstrip("=")
 
 
+def is_valid_s256_challenge(challenge: str) -> bool:
+    """An S256 challenge is exactly 43 base64url characters (no '=', '+' or '/').
+
+    Checking the alphabet here also keeps non-ASCII text out of the stored
+    grant, where it would later crash hmac.compare_digest with a TypeError.
+    """
+    if len(challenge) != S256_CHALLENGE_LENGTH:
+        return False
+    return all(char in BASE64URL_CHARACTERS for char in challenge)
+
+
 def hash_code(code: str) -> str:
     """Codes are stored hashed so a database read does not yield live codes."""
     return hashlib.sha256(code.encode()).hexdigest()
@@ -120,7 +132,7 @@ class PkceAuthServer:
         # "plain" sends the verifier itself, which the interceptor can also see.
         if method != "S256":
             raise OAuthError("invalid_request", "code_challenge_method must be S256")
-        if len(code_challenge) != S256_CHALLENGE_LENGTH:
+        if not is_valid_s256_challenge(code_challenge):
             raise OAuthError("invalid_request", "malformed code_challenge")
         code = new_token()
         self.grants[hash_code(code)] = CodeGrant(

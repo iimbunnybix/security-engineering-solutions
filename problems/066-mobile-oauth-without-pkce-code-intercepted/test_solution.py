@@ -130,6 +130,15 @@ class FixPkceServer(unittest.TestCase):
         self.assert_error("invalid_grant", self.server.exchange,
                           self.start_flow(), CLIENT_ID, "evilapp://callback", self.verifier)
 
+    def test_non_ascii_challenge_is_refused_at_authorize(self):
+        self.assert_error("invalid_request", self.server.authorize,
+                          USER, CLIENT_ID, REDIRECT_URI, "\u00e9" * 43, "S256")
+
+    def test_challenge_with_standard_base64_characters_is_refused(self):
+        challenge_with_plus = "+" + s256_challenge(self.verifier)[1:]
+        self.assert_error("invalid_request", self.server.authorize,
+                          USER, CLIENT_ID, REDIRECT_URI, challenge_with_plus, "S256")
+
     def test_server_stores_only_a_hash_of_the_code(self):
         code = self.start_flow()
         self.assertNotIn(code, self.server.grants)
