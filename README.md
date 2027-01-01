@@ -162,6 +162,7 @@ Every problem folder has the same structure:
 | 145 | [A logged-in user deleted other customers' accounts, because the device id was pasted into an internal service URL and "../" segments changed the path](problems/145-a-user-deleted-other-customers-accounts-because-the-device-id-was-pasted-into-an-internal-service-url-and-dot-dot-segments-changed-the-path) |
 | 146 | [An attacker received a victim's password reset link by sending the email field as a list with his own address second](problems/146-attacker-received-victims-password-reset-link-by-sending-the-email-field-as-a-list-with-his-own-address-second) |
 | 147 | [Malware reached the shared drive inside a zip that the upload scanner passed because the archive held two entries with the same name](problems/147-malware-reached-the-shared-drive-inside-a-zip-that-the-upload-scanner-passed-because-the-archive-held-two-entries-with-the-same-name) |
+| 148 | [Anyone could create an admin account on freshly deployed instances because the first-run setup endpoint never closed](problems/148-anyone-could-create-an-admin-account-on-freshly-deployed-instances-because-the-first-run-setup-endpoint-never-closed) |
 <!-- INDEX:END -->
 
 ## Run the tests
