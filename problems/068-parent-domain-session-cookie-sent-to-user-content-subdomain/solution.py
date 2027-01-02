@@ -75,6 +75,10 @@ def browser_sends_cookie(cookie: Cookie, set_by_host: str, request_host: str) ->
     if cookie.domain is None:
         # Host-only cookie: returned only to exactly the host that set it.
         return request_host.lower() == set_by_host.lower()
+    # RFC 6265 5.3 step 6: a host may only set a Domain it is inside.
+    # Otherwise the browser drops the cookie, so it is never sent anywhere.
+    if not domain_matches(set_by_host, cookie.domain):
+        return False
     return domain_matches(request_host, cookie.domain)
 
 

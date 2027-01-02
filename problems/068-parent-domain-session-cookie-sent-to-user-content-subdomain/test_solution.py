@@ -91,6 +91,20 @@ class FixHostOnlySessionCookie(unittest.TestCase):
         self.assertFalse(browser_accepts_host_prefix(bad, from_secure_origin=True))
 
 
+class FixCookieDomainModel(unittest.TestCase):
+    def test_cookie_for_an_unrelated_domain_is_dropped(self):
+        cookie = parse_set_cookie("session=x; Domain=other.org; Path=/")
+        self.assertFalse(browser_sends_cookie(cookie, APP_HOST, "other.org"))
+
+    def test_cookie_for_a_sibling_subdomain_is_dropped(self):
+        cookie = parse_set_cookie("session=x; Domain=api.example.com; Path=/")
+        self.assertFalse(browser_sends_cookie(cookie, APP_HOST, "api.example.com"))
+
+    def test_cookie_for_the_parent_domain_is_still_accepted(self):
+        cookie = parse_set_cookie("session=x; Domain=example.com; Path=/")
+        self.assertTrue(browser_sends_cookie(cookie, APP_HOST, "api.example.com"))
+
+
 class FixValidatorCatchesRegressions(unittest.TestCase):
     def test_naive_header_reports_every_problem(self):
         problems = session_cookie_problems(naive_session_header(fake_session_id()))
