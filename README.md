@@ -163,6 +163,7 @@ Every problem folder has the same structure:
 | 146 | [An attacker received a victim's password reset link by sending the email field as a list with his own address second](problems/146-attacker-received-victims-password-reset-link-by-sending-the-email-field-as-a-list-with-his-own-address-second) |
 | 147 | [Malware reached the shared drive inside a zip that the upload scanner passed because the archive held two entries with the same name](problems/147-malware-reached-the-shared-drive-inside-a-zip-that-the-upload-scanner-passed-because-the-archive-held-two-entries-with-the-same-name) |
 | 148 | [Anyone could create an admin account on freshly deployed instances because the first-run setup endpoint never closed](problems/148-anyone-could-create-an-admin-account-on-freshly-deployed-instances-because-the-first-run-setup-endpoint-never-closed) |
+| 149 | [Checkout page sent shoppers' card numbers to a stranger's server after a CDN script was modified, because the script tag had no integrity hash](problems/149-checkout-page-skimmed-card-numbers-after-a-cdn-script-was-modified-because-the-script-tag-had-no-subresource-integrity-hash) |
 <!-- INDEX:END -->
 
 ## Run the tests
