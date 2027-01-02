@@ -164,6 +164,7 @@ Every problem folder has the same structure:
 | 147 | [Malware reached the shared drive inside a zip that the upload scanner passed because the archive held two entries with the same name](problems/147-malware-reached-the-shared-drive-inside-a-zip-that-the-upload-scanner-passed-because-the-archive-held-two-entries-with-the-same-name) |
 | 148 | [Anyone could create an admin account on freshly deployed instances because the first-run setup endpoint never closed](problems/148-anyone-could-create-an-admin-account-on-freshly-deployed-instances-because-the-first-run-setup-endpoint-never-closed) |
 | 149 | [Checkout page sent shoppers' card numbers to a stranger's server after a CDN script was modified, because the script tag had no integrity hash](problems/149-checkout-page-skimmed-card-numbers-after-a-cdn-script-was-modified-because-the-script-tag-had-no-subresource-integrity-hash) |
+| 150 | [Shoppers saved their cards into a stranger's account after clicking a language-switch link, because a newline in the link added a Set-Cookie header](problems/150-shoppers-saved-their-cards-into-the-attackers-account-after-a-language-switch-link-because-a-newline-in-the-parameter-added-a-set-cookie-header) |
 <!-- INDEX:END -->
 
 ## Run the tests
